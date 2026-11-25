@@ -1163,7 +1163,7 @@ button.row:active { background: var(--neutral-soft); }
 .seg.seg3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .seg.seg3::before { width: calc((100% - 16px) / 3); }
 .seg.seg3 button { padding: 0 4px; font-size: .9375rem; }
-.sim-badge { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 2px 9px 2px 6px; min-height: 24px; border-radius: 12px; border: 1.5px dashed var(--info); color: var(--info); background: var(--info-soft); font-size: .75rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.sim-badge { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 1px 8px 1px 5px; min-height: 24px; border-radius: 6px; border: 1px solid var(--info); color: var(--info); background: var(--info-soft); font-size: .8125rem; font-weight: 700; white-space: nowrap; }
 .sim-badge .ic { flex: none; }
 .pill-accent { background: var(--accent-soft); color: var(--accent-text); }
 .btn.sm { min-height: 44px; padding: 8px 14px; font-size: .9375rem; border-radius: 12px; }
@@ -1181,7 +1181,7 @@ button.row:active { background: var(--neutral-soft); }
 .s2-note.warn { color: var(--ink); }
 .s2-rule { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--info-soft); font-size: .875rem; color: var(--ink); }
 .s2-rule .ic { flex: none; margin-top: 2px; color: var(--info); }
-.s2-banner { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 16px; border: 2px dashed var(--info); background: var(--surface); font-size: .9375rem; }
+.s2-banner { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; border-left: 3px solid var(--info); background: var(--surface-2); font-size: .9375rem; }
 .s2-banner.info { flex-direction: row; align-items: flex-start; gap: 10px; }
 .s2-banner.info > .ic { flex: none; color: var(--info); margin-top: 2px; }
 .s2-banner.warn { border-color: var(--warn-mark); background: var(--warn-soft); }
@@ -1201,16 +1201,18 @@ ul.s2-list li { list-style: disc; }
 
 /* ---------- kafelki i filtry ---------- */
 .s2-tiles, .s2-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.s2-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.s2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .s2-tile { width: 100%; height: 100%; min-height: 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 12px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); text-align: left; transition: transform var(--t-fast) var(--ease-out); }
 .s2-tile:active { transform: scale(.97); }
 .s2-tile-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--neutral-soft); color: var(--ink); }
 .s2-tile.tone-accent .s2-tile-ic { background: var(--accent); color: var(--accent-ink); }
 .s2-tile-t { font-weight: 700; line-height: 1.2; }
 .s2-tile-d { color: var(--muted); font-size: .8125rem; line-height: 1.25; }
-.s2-quick .s2-tile { min-height: 104px; padding: 12px 10px; }
+.s2-quick .s2-tile { min-height: 64px; padding: 10px 12px; display: grid; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 10px; row-gap: 1px; align-items: center; box-shadow: none; border: 1px solid var(--line); border-radius: 14px; }
+.s2-quick .s2-tile-ic { grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 10px; }
 .s2-quick .s2-tile-t { font-size: .9375rem; }
-@media (max-width: 359px) { .s2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.s2-quick .s2-tile-d { grid-column: 2; }
+@media (max-width: 359px) { .s2-quick { grid-template-columns: minmax(0, 1fr); } }
 .s2-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
 .s2-chips::-webkit-scrollbar { display: none; }
 .s2-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border-radius: 22px; border: 2px solid var(--line); background: var(--surface); font-weight: 600; font-size: .9375rem; transition: background var(--t-fast), color var(--t-fast); }
@@ -1284,12 +1286,12 @@ textarea.s2-input { min-height: 96px; resize: vertical; }
 .s2-sec-lead { color: var(--muted); font-size: .9375rem; margin: -4px 0 10px; }
 .s2-attn-list { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; }
 .s2-attn-list + .s2-attn-list { margin-top: 10px; }
-.s2-attn-item { position: relative; display: flex; gap: 10px; padding: 14px 14px 14px 12px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow); border-left: 5px solid var(--line); }
+.s2-attn-item { position: relative; display: flex; gap: 10px; padding: 14px 14px 14px 12px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow); border-left: 3px solid var(--line); }
 .s2-attn-item.tone-danger { border-left-color: var(--danger); }
 .s2-attn-item.tone-warn { border-left-color: var(--warn-mark); }
 .s2-attn-item.s2-lead { padding: 16px 16px 16px 14px; background: linear-gradient(180deg, var(--surface), var(--surface)) padding-box; box-shadow: 0 1px 2px rgba(19, 26, 42, .06), 0 14px 32px -16px rgba(163, 18, 42, .35); }
 .s2-attn-rank { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--neutral-soft); font-size: .8125rem; font-weight: 800; color: var(--muted); }
-.s2-lead .s2-attn-rank { background: var(--accent); color: var(--accent-ink); }
+.s2-lead .s2-attn-rank { background: var(--ink); color: var(--surface); }
 .s2-attn-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .s2-attn-k { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: .8125rem; font-weight: 700; color: var(--muted); }
 .s2-attn-k .ic { flex: none; }
@@ -1533,12 +1535,34 @@ textarea.s2-input { min-height: 96px; resize: vertical; }
 .s2-verify li.ok { background: var(--ok-soft); color: var(--ink); }
 .s2-verify li.ok .s2-verify-ic { background: var(--ok); border-color: var(--ok); color: var(--surface); }
 
+/* ---------- Usługi, Więcej, Dokumenty (runda badań UX) ---------- */
+.s2-cat-h { display: flex; align-items: center; gap: 8px; margin: 8px 0 8px; font-family: var(--font-head); font-size: 1.125rem; line-height: 1.25; }
+.s2-cat-h .ic { flex: none; color: var(--muted); }
+.s2-cat-lead { color: var(--muted); font-size: .9375rem; margin-top: 4px; }
+.s2-svc { align-items: flex-start; }
+.s2-svc .row-ic { margin-top: 2px; }
+.s2-svc .row-go { align-self: center; }
+.s2-svc-m { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.s2-simline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--muted); font-size: .875rem; }
+.s2-count-q { font-weight: 700; color: var(--muted); }
+.s2-noresult { display: flex; flex-direction: column; gap: 12px; }
+.s2-hub { display: flex; flex-direction: column; gap: 4px; }
+.s2-hub > section + section { margin-top: 8px; }
+.docs-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dv-switch { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--neutral-soft); }
+.dv-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 9px; font-size: .9375rem; font-weight: 700; color: var(--muted); }
+.dv-opt[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(19, 26, 42, .12); }
+.screen.docs > .lead { margin: 4px 0 12px; }
+.wysoki-kontrast .dv-switch { background: #000; border: 2px solid #FFF; }
+.wysoki-kontrast .dv-opt[aria-pressed="true"] { background: #FFE600; color: #000; }
+.wysoki-kontrast .s2-banner { border: 2px solid #FFF; background: #000; }
+
 /* ---------- tryb uproszczony ---------- */
 .uproszczony .s2-adv, .uproszczony .s2-why-btn, .uproszczony .s2-sec-lead { display: none; }
 .uproszczony .s2-attn-from { display: none; }
 .uproszczony .s2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .uproszczony .s2-tile-d { display: none; }
-.uproszczony .s2-tile { min-height: 84px; }
+.uproszczony .s2-tile { min-height: 64px; }
 
 /* ---------- wysoki kontrast ---------- */
 .wysoki-kontrast {
@@ -1589,7 +1613,7 @@ textarea.s2-input { min-height: 96px; resize: vertical; }
         <button type="button" class="tab" data-tab="start"><span class="tab-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ic-fill" d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/><path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z" vector-effect="non-scaling-stroke"/></svg></span><span>Start</span></button>
         <button type="button" class="tab" data-tab="docs"><span class="tab-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ic-fill" d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM9 8.5h6M9 12h6M9 15.5h3.5" vector-effect="non-scaling-stroke"/></svg></span><span>Dokumenty</span></button>
         <button type="button" class="tab tab-main" data-tab="chat"><span class="tab-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ic-fill" d="M4 6a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6v7.5a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4.2A2 2 0 0 1 4 13.8z"/><path d="M4 6a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6v7.5a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4.2A2 2 0 0 1 4 13.8zM8.25 9.75h7M12.75 7.25l2.5 2.5-2.5 2.5" vector-effect="non-scaling-stroke"/></svg></span><span>Spinka</span></button>
-        <button type="button" class="tab" data-tab="cases"><span class="tab-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ic-fill" d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM8.5 13.5l2 2 4-4" vector-effect="non-scaling-stroke"/></svg></span><span>Sprawy</span></button>
+        <button type="button" class="tab" data-tab="uslugi"><span class="tab-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ic-fill" d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM8.5 13.5l2 2 4-4" vector-effect="non-scaling-stroke"/></svg></span><span>Usługi</span></button>
         <button type="button" class="tab" data-tab="more"><span class="tab-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ic-fill" d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z"/><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z" vector-effect="non-scaling-stroke"/></svg></span><span>Więcej</span></button>
       </nav>
 
@@ -1767,8 +1791,9 @@ textarea.s2-input { min-height: 96px; resize: vertical; }
         <li><button type="button" data-run="oc"><b>Kończy mi się OC</b><span>Co się stanie, jeśli nic nie zrobisz, i jak zmienić ubezpieczyciela.</span></button></li>
         <li><button type="button" data-run="dane"><b>Kto ma dostęp do moich danych</b><span>Kto, po co i kiedy pobierał dane. Cofnięcie dostępu.</span></button></li>
         <li><button type="button" data-run="nowyDowod" data-preset='{"resume":true}'><b>Dokończ rozpoczętą sprawę</b><span>Wniosek o nowy dowód: wracasz tam, gdzie przerwałeś.</span></button></li>
-        <li><button type="button" data-act="cases" data-which="todo"><b>Koperty „Do załatwienia”</b><span>Nowa sprawa to zamknięta koperta. Po otwarciu: czego dotyczy, do kiedy, dlaczego to ważne i co zrobić.</span></button></li>
-        <li><button type="button" data-tab="docs"><b>Dokumenty na okręgu</b><span>Przeciągnij, użyj kółka myszy albo strzałek. Pod karuzelą jest zwykła lista.</span></button></li>
+        <li><button type="button" data-tab="uslugi"><b>Usługi i wyszukiwarka</b><span>Wpisz „paszport” albo „dziecko”: wyniki pojawiają się od razu, sprawy są pogrupowane według tematu.</span></button></li>
+        <li><button type="button" data-act="cases" data-which="todo"><b>Koperty w „Sprawach”</b><span>Nowa sprawa to zamknięta koperta. Po otwarciu: czego dotyczy, do kiedy, dlaczego to ważne i co zrobić.</span></button></li>
+        <li><button type="button" data-tab="docs"><b>Dokumenty: karty albo lista</b><span>Karty przesuwasz palcem, kółkiem myszy albo strzałkami. Lista pokazuje wszystkie dokumenty naraz.</span></button></li>
         <li><button type="button" data-act="replay-splash"><b>Ekran startowy mObywatela</b><span>Animacja znaku z godłem i wybór osoby demonstracyjnej. Odtwarza się przy każdym wejściu.</span></button></li>
       </ul>
 
@@ -1777,7 +1802,7 @@ textarea.s2-input { min-height: 96px; resize: vertical; }
         <li><b>Ty decydujesz.</b> Spinka pokazuje opcje i ich różnice, podpowiada, ale nie wybiera za Ciebie.</li>
         <li><b>Przed każdą ważną czynnością podsumowanie:</b> co się stanie, czego Spinka nie zrobi i czy da się to cofnąć. Kroki nieodwracalne wymagają zaznaczenia „Rozumiem”.</li>
         <li><b>Uczciwy koniec.</b> Prototyp nigdy nie udaje, że coś wysłał. Mówi, co zrobiłaby prawdziwa aplikacja i co musisz załatwić sam.</li>
-        <li><b>Jedno miejsce na sprawy.</b> Pisma i terminy są w „Do załatwienia”, Twoje rozpoczęte sprawy w „W toku”. Żadna sprawa nie pojawia się dwa razy.</li>
+        <li><b>Najpierw to, co ważne.</b> Start układa pisma, terminy i płatności według skutków i terminu. Każda sprawa mówi, co dalej.</li>
         <li><b>Bez gestów też się da.</b> Przyciski, klawiatura, lista dokumentów, większy tekst i ograniczenie animacji.</li>
       </ul>
       <p class="guide-fine">Nazwa mObywatel i wizerunek godła RP są użyte wyłącznie do prezentacji koncepcji na mObywatel Challenge. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. Osoby, dokumenty, pisma i instytucje są fikcyjne. Prototyp nie łączy się z żadnym rejestrem. Data w prototypie jest stała na czas pokazu: <span id="demo-date"></span>; wszystkie terminy liczą się od niej.</p>
@@ -4747,7 +4772,7 @@ window.APP = window.APP || {};
 
   const KEY = 'proto-sprawy-ustawienia';
   // Rozmiar tekstu: 0 standardowy, 1 większy (dawne „bigText”), 2 największy. Kontrast: ciemniejsze linie i opisy.
-  const settings = { bigText: false, reduceMotion: false, textSize: 0, contrast: false, hc: false, simple: false };
+  const settings = { bigText: false, reduceMotion: false, textSize: 0, contrast: false, hc: false, simple: false, docView: 'cards' };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* brak pamięci przeglądarki */ }
   if (![0, 1, 2].includes(settings.textSize)) settings.textSize = settings.bigText ? 1 : 0;
   settings.bigText = settings.textSize > 0;
@@ -5043,7 +5068,7 @@ window.APP = window.APP || {};
 
   /* ---------- nawigacja ---------- */
 
-  const TABS = ['start', 'docs', 'chat', 'cases', 'more'];
+  const TABS = ['start', 'docs', 'chat', 'uslugi', 'more'];
   let stack = [{ name: 'start' }];
   let carousels = [];
   const seenEnv = new Set(); // koperty, które już raz wjechały na Start
@@ -6095,14 +6120,21 @@ window.APP = window.APP || {};
       return s;
     },
 
+    // Dwa widoki tych samych dokumentów: karty (karuzela) albo lista. Wybór jest zapamiętany w przeglądarce.
+    // Wcześniej oba były na ekranie naraz, więc każdy dokument występował dwa razy. Lista jest prawdziwą listą
+    // (czytnik ekranu podaje liczbę i pozycję), a karty nadal działają palcem, myszą, kółkiem i klawiaturą.
     docs() {
+      const list = settings.docView === 'list';
+      const opt = (v, label, icon) => '<button type="button" class="dv-opt" data-act="doc-view" data-v="' + v + '" aria-pressed="' + ((v === 'list') === list) + '">' + ic(icon, 20) + '<span>' + label + '</span></button>';
       const s = screen('docs',
-        '<div class="pad"><h1>Dokumenty</h1><p class="lead">Przesuń karty palcem, myszą, kółkiem albo strzałkami. Dotknij karty na środku, żeby zobaczyć szczegóły.</p></div>' +
-        '<div class="docs-host"></div>' +
-        '<section class="sec mark-accent" aria-labelledby="h-all"><div class="sec-head pad"><h2 id="h-all">Wszystkie dokumenty</h2></div>' + docListHtml() + '</section>' +
+        '<div class="pad docs-top"><h1>Dokumenty</h1>' +
+          '<div class="dv-switch" role="group" aria-label="Widok dokumentów">' + opt('cards', 'Karty', 'docs') + opt('list', 'Lista', 'list') + '</div></div>' +
+        (list
+          ? '<p class="lead pad">' + A.docs.length + ' dokumentów. Dotknij dokumentu, żeby zobaczyć dane i co możesz zrobić.</p>' + docListHtml()
+          : '<p class="lead pad">Przesuń karty palcem, myszą, kółkiem albo strzałkami. Dotknij karty na środku, żeby zobaczyć szczegóły.</p><div class="docs-host"></div>') +
         '<p class="foot-note pad">Karty są wzorami z fikcyjnymi danymi. Nie służą do potwierdzania tożsamości.</p>'
       );
-      docsBlock(s.querySelector('.docs-host'));
+      if (!list) docsBlock(s.querySelector('.docs-host'));
       return s;
     },
 
@@ -7373,6 +7405,15 @@ window.APP = window.APP || {};
       case 'enter': enterApp(); break;
       case 'switch-profile': showLogin(); break;
       case 'cases': A.nav('cases', { seg: t.dataset.which === 'progress' ? 'progress' : 'todo' }); break;
+      case 'doc-view': {
+        if (settings.docView === t.dataset.v) break;
+        settings.docView = t.dataset.v === 'list' ? 'list' : 'cards';
+        saveSettings(); render();
+        const b = document.querySelector('[data-act="doc-view"][data-v="' + settings.docView + '"]');
+        if (b) b.focus();
+        A.announce(settings.docView === 'list' ? 'Widok listy dokumentów' : 'Widok kart dokumentów');
+        break;
+      }
       case 'open-env': Env.openTodo(t.dataset.id, t, true); break;
       case 'item': Env.openTodo(t.dataset.id, t, false); break;
       case 'item-go': {
@@ -7463,7 +7504,7 @@ window.APP = window.APP || {};
         (o.amount ? '<p class="s2-attn-amt">Kwota: <b>' + esc(U.money(o.amount)) + '</b></p>' : '') +
         '<div class="s2-attn-foot">' +
           '<button type="button" class="s2-why-btn" data-act="s2-why" aria-expanded="false" aria-controls="' + whyId + '">Dlaczego tutaj?' + ic('chevronRight', 16) + '</button>' +
-          '<button type="button" class="btn primary sm" ' + o.attrs + '>' + esc(o.verb) + ic('arrowRight', 16) + '</button>' +
+          '<button type="button" class="btn ' + (i === 0 ? 'primary' : 'secondary') + ' sm" ' + o.attrs + '>' + esc(o.verb) + ic('arrowRight', 16) + '</button>' +
         '</div>' +
         '<div class="s2-why" id="' + whyId + '" hidden>' +
           '<p><b>Skutek: ' + esc(o.consText) + '.</b> ' + esc(o.why || '') + '</p>' +
@@ -7544,19 +7585,19 @@ window.APP = window.APP || {};
 
   /* ---------- Start ---------- */
 
+  // Na skróty: cztery czynności, których nie ma w pasku zakładek. „Załatw sprawę” to zakładka Usługi,
+  // a „Zapytaj Spinkę” to pole nad skrótami i środkowa zakładka, więc nie powtarzamy ich tutaj.
   const QUICK = [
     { attrs: 'data-go="skrzynka"', icon: 'scan', t: 'Wyjaśnij pismo', d: 'Zdjęcie lub PDF' },
-    { attrs: 'data-go="uslugi"', icon: 'cases', t: 'Załatw sprawę', d: '10 spraw krok po kroku' },
-    { attrs: 'data-go="skrzynka" data-id="dodaj"', icon: 'upload', t: 'Dodaj dokument', d: 'Do skrzynki' },
     { attrs: 'data-go="platnosci"', icon: 'coin', t: 'Opłać należność', d: '' },
     { attrs: 'data-go="kalendarz"', icon: 'calendar', t: 'Sprawdź termin', d: 'Kalendarz' },
-    { attrs: 'data-tab="chat"', icon: 'assistant', t: 'Zapytaj Spinkę', d: 'Tekstem lub głosem' }
+    { attrs: 'data-go="skrzynka" data-id="dodaj"', icon: 'upload', t: 'Dodaj dokument', d: 'Do skrzynki' }
   ];
   function start() {
     const attn = S.attention();
     const top = attn.slice(0, 3); const rest = attn.slice(3);
     const unpaid = S.payments.filter((p) => !st().paid[p.id]).length;
-    QUICK[3].d = unpaid ? A.plural(unpaid, 'należność', 'należności', 'należności') : 'Wszystko opłacone';
+    QUICK[1].d = unpaid ? A.plural(unpaid, 'należność', 'należności', 'należności') : 'Wszystko opłacone';
     const cases = A.progressItems();
     const sec = A.security ? A.security.status() : { tone: 'ok', text: 'Wszystko w porządku' };
     const s = A.screen('start',
@@ -7567,7 +7608,7 @@ window.APP = window.APP || {};
           '<span><span class="sr-only">Bezpieczeństwo: </span>' + esc(sec.text) + '</span>' + ic('chevronRight', 16) + '</button></div>' +
       '<section class="sec s2-attn" aria-labelledby="h-attn">' +
         '<div class="sec-head pad"><h2 id="h-attn">Wymaga Twojej uwagi <span class="s2-count">' + attn.length + '</span></h2>' +
-          '<button type="button" class="btn-text" data-act="cases" data-which="todo">Sprawy</button></div>' +
+          '<button type="button" class="btn-text" data-act="cases" data-which="todo">Wszystkie</button></div>' +
         '<p class="s2-sec-lead pad">Najpierw to, co ma poważne skutki, potem to, co ma bliski termin.</p>' +
         (attn.length
           ? '<ol class="s2-attn-list pad">' + top.map(attnCard).join('') + '</ol>' +
@@ -7576,10 +7617,10 @@ window.APP = window.APP || {};
           : '<div class="pad">' + U.empty('check', 'Nic nie wymaga teraz Twojej uwagi', 'Damy znać, gdy pojawi się termin, pismo albo płatność.') + '</div>') +
       '</section>' +
       '<div class="sec pad">' + A.askOne('ask-home') + '</div>' +
-      '<section class="sec s2-quick-sec" aria-labelledby="h-quick">' + U.secHead('h-quick', 'Szybkie działania', '') +
+      '<section class="sec s2-quick-sec" aria-labelledby="h-quick">' + U.secHead('h-quick', 'Na skróty', '') +
         '<ul class="s2-quick pad">' + QUICK.map((q) => U.tile(q.attrs, q.icon, q.t, q.d)).join('') + '</ul></section>' +
       '<section class="sec s2-adv" aria-labelledby="h-cases">' + U.secHead('h-cases', 'Twoje sprawy', '<button type="button" class="btn-text" data-act="cases" data-which="progress">Wszystkie (' + cases.length + ')</button>') +
-        (cases.length ? '<ul class="s2-cases pad">' + cases.slice(0, 3).map(caseCard).join('') + '</ul>' : '<div class="pad">' + U.empty('cases', 'Nie masz spraw w toku', 'Zacznij od „Załatw sprawę”.', '<button type="button" class="btn secondary" data-go="uslugi">Załatw sprawę</button>') + '</div>') +
+        (cases.length ? '<ul class="s2-cases pad">' + cases.slice(0, 3).map(caseCard).join('') + '</ul>' : '<div class="pad">' + U.empty('cases', 'Nie masz spraw w toku', 'Sprawy do załatwienia znajdziesz w Usługach.', '<button type="button" class="btn secondary" data-tab="uslugi">Przejdź do Usług</button>') + '</div>') +
       '</section>' +
       '<section class="sec s2-adv" aria-labelledby="h-docs2">' + U.secHead('h-docs2', 'Twoje dokumenty', '<button type="button" class="btn-text" data-tab="docs">Wszystkie (' + A.docs.length + ')</button>') +
         '<div class="pad">' + docsGrouped() + '</div></section>' +
@@ -7595,22 +7636,28 @@ window.APP = window.APP || {};
 
   /* ---------- Więcej: moduły + profil ---------- */
 
+  // Więcej: listy w grupach zamiast siatki ośmiu kafelków. Wyszukiwarka i katalog spraw są w zakładce Usługi.
   const MODULES = [
-    { go: 'uslugi', icon: 'cases', t: 'Załatw za mnie', d: 'Kreatory spraw', tone: 'accent' },
-    { go: 'kalendarz', icon: 'calendar', t: 'Kalendarz', d: 'Wszystkie terminy' },
-    { go: 'skrzynka', icon: 'scan', t: 'Skrzynka dokumentów', d: 'Pisma, zdjęcia, PDF' },
-    { go: 'platnosci', icon: 'coin', t: 'Płatności', d: 'Należności i historia' },
-    { go: 'bezpieczenstwo', icon: 'shieldCheck', t: 'Bezpieczeństwo', d: 'Sesje, zgody, dostęp' },
-    { go: 'rodzina', icon: 'family', t: 'Rodzina', d: 'Profile i uprawnienia' },
-    { go: 'portfeleu', icon: 'globe', t: 'Portfel EU', d: 'Koncepcja eIDAS 2.0' },
-    { go: 'szukaj', icon: 'search', t: 'Szukaj', d: 'Sprawy, dokumenty, usługi' }
+    { group: 'Twoje sprawy', items: [
+      { go: 'cases', icon: 'cases', t: 'Sprawy', d: 'Do załatwienia i w toku', attrs: 'data-act="cases" data-which="todo"' },
+      { go: 'skrzynka', icon: 'scan', t: 'Skrzynka dokumentów', d: 'Pisma, zdjęcia, PDF' },
+      { go: 'kalendarz', icon: 'calendar', t: 'Kalendarz', d: 'Wszystkie terminy' },
+      { go: 'platnosci', icon: 'coin', t: 'Płatności', d: 'Należności i historia' }] },
+    { group: 'Ty i bliscy', items: [
+      { go: 'rodzina', icon: 'family', t: 'Rodzina', d: 'Profile i uprawnienia' },
+      { go: 'bezpieczenstwo', icon: 'shieldCheck', t: 'Bezpieczeństwo', d: 'Sesje, zgody, dostęp do danych' }] },
+    { group: 'Koncepcje', items: [
+      { go: 'portfeleu', icon: 'globe', t: 'Portfel EU', d: 'Koncepcja demonstracyjna, nie działająca usługa' }] }
   ];
+  const ALL_MODULES = MODULES.reduce((a, g) => a.concat(g.items), []);
   A.ext.screens.more = (p) => {
     const s = A.coreScreens.more(p);
     const hero = s.querySelector('.me-hero');
     if (hero) hero.insertAdjacentHTML('afterend',
-      '<section class="s2-hub" aria-labelledby="h-hub"><h2 id="h-hub" class="s2-hub-h">Moduły</h2>' +
-        '<ul class="s2-tiles">' + MODULES.map((m) => U.tile('data-go="' + m.go + '"', m.icon, m.t, m.d, m.tone)).join('') + '</ul></section>');
+      '<nav class="s2-hub" aria-label="Moduły aplikacji">' + MODULES.map((g, k) =>
+        '<section aria-labelledby="h-hub-' + k + '"><h2 id="h-hub-' + k + '" class="s2-cat-h">' + esc(g.group) + '</h2><ul class="group">' +
+          g.items.map((m) => U.linkRow(m.attrs || 'data-go="' + m.go + '"', m.icon, m.t, m.d)).join('') + '</ul></section>').join('') +
+      '</nav>');
     const w = s.querySelector('#me-w');
     const ul = w && w.closest('.me-part') && w.closest('.me-part').querySelector('ul.group');
     const sw = (key, title, sub) => '<li><button type="button" class="row switch" role="switch" data-setting="' + key + '" aria-checked="' + (A.settings[key] ? 'true' : 'false') + '">' +
@@ -7623,34 +7670,13 @@ window.APP = window.APP || {};
 
   /* ---------- wyszukiwarka ---------- */
 
-  A.ext.screens.szukaj = (p) => {
-    const s = A.screen('szukaj',
-      '<div class="pad stack"><h1>Szukaj</h1>' +
-        '<form class="s2-search" role="search" autocomplete="off">' +
-          '<label class="sr-only" for="s2-q">Czego szukasz?</label>' + ic('search', 20) +
-          '<input id="s2-q" type="search" placeholder="np. paszport, OC, podatek" value="' + esc(p.q || '') + '" aria-describedby="s2-q-n">' +
-        '</form>' +
-        '<p class="s2-hint" id="s2-q-n" aria-live="polite"></p>' +
-        '<div id="s2-res"></div>' +
-        '<p class="foot-note">Szukam w danych tej demonstracji: sprawach, dokumentach, usługach, terminach i płatnościach.</p></div>');
-    const paint = () => {
-      const q = s.querySelector('#s2-q').value;
-      const res = U.searchAll(q);
-      s.querySelector('#s2-q-n').textContent = q.trim() ? (res.length ? 'Wyniki: ' + res.length : 'Brak wyników. Spróbuj innego słowa albo zapytaj Spinkę.') : 'Wpisz co najmniej jedno słowo.';
-      const groups = {};
-      res.forEach((r) => { (groups[r.group] = groups[r.group] || []).push(r); });
-      s.querySelector('#s2-res').innerHTML = Object.keys(groups).map((g) => '<h2 class="s2-res-h">' + esc(g) + '</h2><ul class="group">' +
-        groups[g].map((r) => U.linkRow(r.attrs, r.icon, r.title, r.sub)).join('') + '</ul>').join('') +
-        (q.trim() && !res.length ? '<button type="button" class="btn secondary wide" data-say="' + esc(q) + '">' + ic('assistant', 20) + 'Zapytaj Spinkę: „' + esc(q) + '”</button>' : '');
-    };
-    s._after = () => { const i = s.querySelector('#s2-q'); i.addEventListener('input', paint); paint(); if (!p.q) setTimeout(() => i.focus(), 60); };
-    return s;
-  };
+  // Wyszukiwarka mieszka na górze zakładki Usługi. Stary adres „szukaj” (głębokie łącza, przewodnik) prowadzi tam.
+  A.ext.screens.szukaj = (p) => A.ext.screens.uslugi(Object.assign({ focus: !(p && p.q) }, p));
   A.ext.search.push(() => (A.docs || []).map((d) => ({ group: 'Dokumenty', title: d.name, sub: d.key + ': ' + d.value, icon: d.icon, attrs: 'data-go="doc" data-id="' + d.id + '"', keys: d.eyebrow })));
   A.ext.search.push(() => (A.todo || []).map((t) => ({ group: 'Do załatwienia', title: t.title, sub: t.from, icon: t.icon, attrs: 'data-act="item" data-id="' + t.id + '"', keys: t.what })));
   A.ext.search.push(() => A.progressItems().map((c) => ({ group: 'Sprawy w toku', title: c.title, sub: c.statusText, icon: 'cases', attrs: 'data-act="cases" data-which="progress"' })));
   A.ext.search.push(() => S.payments.map((p) => ({ group: 'Płatności', title: p.title, sub: U.money(p.amount) + ' · ' + p.inst, icon: 'coin', attrs: 'data-go="platnosci" data-id="' + p.id + '"', keys: 'oplata zaplac platnosc' })));
-  A.ext.search.push(() => MODULES.map((m) => ({ group: 'Moduły', title: m.t, sub: m.d, icon: m.icon, attrs: 'data-go="' + m.go + '"' })));
+  A.ext.search.push(() => ALL_MODULES.map((m) => ({ group: 'Moduły', title: m.t, sub: m.d, icon: m.icon, attrs: m.attrs || 'data-go="' + m.go + '"' })));
 
   /* ---------- płatności (symulacja) ---------- */
 
@@ -7720,7 +7746,7 @@ window.APP = window.APP || {};
   };
 
   A.ext.deep.platnosci = () => A.nav('platnosci');
-  A.ext.deep.szukaj = () => A.nav('szukaj');
+  A.ext.deep.szukaj = () => A.nav('uslugi', { focus: true });
 })(window.APP);
 
 /* spinka-demo.js */
@@ -8304,31 +8330,90 @@ window.APP = window.APP || {};
   ];
   A.uslugi = { list: PROC, byId: (id) => PROC.find((p) => p.id === id) };
 
-  /* ---------- katalog ---------- */
+  /* ---------- katalog: zakładka „Usługi” ---------- */
 
-  let filtr = 'all';
+  // Zakładka „Usługi”: wyszukiwarka na górze (szuka we wszystkim: sprawach, dokumentach, pismach, płatnościach),
+  // pod nią wersje robocze, „Pisma i płatności” i sprawy pogrupowane według tematu. Listy zamiast kart, żeby dało się
+  // przeczytać katalog od góry do dołu; każda grupa ma nagłówek, więc czytnik ekranu przeskakuje między tematami.
+  const TEMATY = CATS.filter((c) => c.id !== 'all');
+  const TOOLS = [
+    { go: 'skrzynka', icon: 'scan', t: 'Wyjaśnij pismo', d: () => 'Zdjęcie albo PDF: termin, kwota i co zrobić' },
+    { go: 'platnosci', icon: 'coin', t: 'Płatności', d: () => { const n = A.s2.payments.filter((x) => !st().paid[x.id]).length; return n ? A.plural(n, 'należność', 'należności', 'należności') + ' do zapłaty' : 'Wszystko opłacone'; } },
+    { go: 'kalendarz', icon: 'calendar', t: 'Kalendarz terminów', d: () => 'Pisma, dokumenty, OC i płatności w jednym miejscu' }
+  ];
+  const costPill = (x) => (x.cost ? U.pill(x.cost.amount ? 'Płatne' : 'Bezpłatnie', x.cost.amount ? 'warn' : 'ok') : U.pill('Prowadzi do rozpoczętej sprawy', 'info'));
+  const procRow = (x) =>
+    '<li><button type="button" class="row s2-svc" data-go="proces" data-id="' + x.id + '">' +
+      '<span class="row-ic tone-neutral" aria-hidden="true">' + ic(x.icon, 24) + '</span>' +
+      '<span class="row-main"><span class="row-title">' + esc(x.title) + '</span><span class="row-meta">' + esc(x.lead) + '</span>' +
+        '<span class="s2-svc-m">' + costPill(x) + (st().drafts[x.id] ? U.pill('Wersja robocza', 'info') : '') + '</span></span>' +
+      '<span class="row-go" aria-hidden="true">' + ic('chevronRight', 20) + '</span></button></li>';
+
+  // Wyniki wyszukiwania pogrupowane; w Usługach sprawy do załatwienia idą pierwsze.
+  const GROUP_ORDER = ['Załatw za mnie', 'Do załatwienia', 'Sprawy w toku', 'Dokumenty', 'Płatności'];
+  function resultsHtml(q) {
+    const res = U.searchAll(q);
+    const groups = {};
+    res.forEach((r) => { (groups[r.group] = groups[r.group] || []).push(r); });
+    const names = Object.keys(groups).sort((a, b) => ((GROUP_ORDER.indexOf(a) + 1) || 99) - ((GROUP_ORDER.indexOf(b) + 1) || 99));
+    return {
+      n: res.length,
+      html: names.map((g) => '<h2 class="s2-res-h">' + esc(g) + ' <span class="s2-count-q">' + groups[g].length + '</span></h2><ul class="group">' +
+        groups[g].map((r) => U.linkRow(r.attrs, r.icon, r.title, r.sub)).join('') + '</ul>').join('') +
+        (res.length ? '' : '<div class="s2-noresult"><p>Nie znalazłam nic dla „' + esc(q.trim()) + '”. Spróbuj krótszego słowa, np. „dowód”, „OC”, „dziecko”.</p>' +
+          '<button type="button" class="btn secondary wide" data-say="' + esc(q) + '">' + ic('assistant', 20) + 'Zapytaj Spinkę: „' + esc(q.trim()) + '”</button></div>')
+    };
+  }
+  A.s2Results = resultsHtml;
+
   function catalog(p) {
-    const list = PROC.filter((x) => filtr === 'all' || x.cat === filtr);
-    const drafts = Object.keys(st().drafts);
-    return A.screen('uslugi',
-      '<div class="pad stack"><h1>Załatw za mnie</h1>' +
-        '<p class="lead">Wybierz sprawę. Spinka przeprowadzi Cię krok po kroku: co jest potrzebne, co wypełni sama, ile to kosztuje i co się stanie. Każdą decyzję podejmujesz Ty.</p>' +
-        '<div class="s2-banner">' + U.sim('Symulacja') + '<p>Kreatory działają na fikcyjnych danych. Nic nie jest wysyłane do urzędów, a ekran końcowy nie jest urzędowym potwierdzeniem.</p></div>' +
-        (drafts.length ? '<section aria-labelledby="h-drafts"><h2 id="h-drafts">Wersje robocze</h2><ul class="group">' +
-          drafts.map((id) => { const x = A.uslugi.byId(id); const d = st().drafts[id]; return x ? U.linkRow('data-go="proces" data-id="' + id + '"', 'edit', x.title, 'Krok ' + (d.step + 1) + ' z ' + KROKI.length + ' · zapisana ' + T.fmtShort(A.store.fromIso(d.saved) || T.today)) : ''; }).join('') + '</ul></section>' : '') +
-        '<h2 class="sr-only">Wszystkie sprawy</h2>' +
-        U.chips('uslugi-filtr', CATS.map((c) => Object.assign({ n: c.id === 'all' ? PROC.length : PROC.filter((x) => x.cat === c.id).length }, c)), filtr, 'Rodzaj sprawy') +
-        '<ul class="s2-proc-list" aria-live="polite">' + list.map((x) =>
-          '<li><button type="button" class="s2-proc" data-go="proces" data-id="' + x.id + '">' +
-            '<span class="s2-proc-ic" aria-hidden="true">' + ic(x.icon, 24) + '</span>' +
-            '<span class="s2-proc-t"><span class="s2-proc-n">' + esc(x.title) + '</span><span class="s2-proc-d">' + esc(x.lead) + '</span>' +
-            '<span class="s2-proc-m">' + (x.cost ? U.pill(x.cost.amount ? 'Płatne' : 'Bezpłatnie', x.cost.amount ? 'warn' : 'ok') : U.pill('Prowadzi do rozpoczętej sprawy', 'info')) + (st().drafts[x.id] ? U.pill('Wersja robocza', 'info') : '') + '</span></span>' +
-            '<span class="row-go" aria-hidden="true">' + ic('chevronRight', 20) + '</span></button></li>').join('') + '</ul>' +
-        '<button type="button" class="btn secondary wide" data-tab="chat">' + ic('assistant', 20) + 'Nie ma Twojej sprawy? Zapytaj Spinkę</button>' +
+    const q = (p && p.q) || '';
+    const drafts = Object.keys(st().drafts).filter((id) => A.uslugi.byId(id));
+    const s = A.screen('uslugi',
+      '<div class="pad stack"><h1>Usługi</h1>' +
+        '<form class="s2-search" role="search" autocomplete="off">' +
+          '<label class="sr-only" for="u-q">Szukaj usługi, dokumentu albo sprawy</label>' + ic('search', 20) +
+          '<input id="u-q" type="search" enterkeyhint="search" placeholder="np. paszport, OC, dziecko" value="' + esc(q) + '" aria-describedby="u-q-n">' +
+        '</form>' +
+        '<p class="s2-hint" id="u-q-n" aria-live="polite"></p>' +
+        '<div id="u-res" class="stack"></div>' +
+        '<div id="u-cat" class="stack">' +
+          (drafts.length ? '<section aria-labelledby="h-drafts"><h2 id="h-drafts" class="s2-cat-h">Dokończ</h2><ul class="group">' +
+            drafts.map((id) => { const x = A.uslugi.byId(id); const d = st().drafts[id]; return U.linkRow('data-go="proces" data-id="' + id + '"', 'edit', x.title, 'Wersja robocza · krok ' + (d.step + 1) + ' z ' + KROKI.length + ' · zapisana ' + T.fmtShort(A.store.fromIso(d.saved) || T.today)); }).join('') + '</ul></section>' : '') +
+          '<section aria-labelledby="h-tools"><h2 id="h-tools" class="s2-cat-h">Pisma i płatności</h2><ul class="group">' +
+            TOOLS.map((t) => U.linkRow('data-go="' + t.go + '"', t.icon, t.t, t.d())).join('') + '</ul></section>' +
+          '<p class="s2-cat-lead">Sprawy, które Spinka przeprowadzi krok po kroku: co jest potrzebne, co wypełni sama, ile to kosztuje i co się stanie.</p>' +
+          TEMATY.map((c) => {
+            const list = PROC.filter((x) => x.cat === c.id);
+            if (!list.length) return '';
+            return '<section aria-labelledby="h-cat-' + c.id + '"><h2 id="h-cat-' + c.id + '" class="s2-cat-h">' + ic(c.icon, 20) + '<span>' + esc(c.label) + '</span></h2>' +
+              '<ul class="group">' + list.map(procRow).join('') + '</ul></section>';
+          }).join('') +
+          '<p class="s2-simline">' + U.sim('Symulacja') + '<span>Kreatory działają na fikcyjnych danych. Nic nie trafia do urzędu, a ekran końcowy nie jest urzędowym potwierdzeniem.</span></p>' +
+          '<button type="button" class="btn secondary wide" data-tab="chat">' + ic('assistant', 20) + 'Nie ma Twojej sprawy? Zapytaj Spinkę</button>' +
+        '</div>' +
       '</div>');
+    const paint = () => {
+      const v = s.querySelector('#u-q').value;
+      const on = !!v.trim();
+      const r = on ? resultsHtml(v) : { n: 0, html: '' };
+      s.querySelector('#u-res').innerHTML = r.html;
+      s.querySelector('#u-res').hidden = !on;
+      s.querySelector('#u-cat').hidden = on;
+      s.querySelector('#u-q-n').textContent = on ? (r.n ? 'Wyniki: ' + r.n : 'Brak wyników.') : '';
+    };
+    s._after = () => {
+      const i = s.querySelector('#u-q');
+      i.addEventListener('input', paint);
+      s.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); i.blur(); });
+      paint();
+      if (p && p.focus) setTimeout(() => i.focus(), 60);
+    };
+    return s;
   }
   A.ext.screens.uslugi = catalog;
-  A.ext.acts['uslugi-filtr'] = (t) => { filtr = t.dataset.v; A.render(); const b = document.querySelector('[data-act="uslugi-filtr"][data-v="' + filtr + '"]'); if (b) b.focus(); };
+  // Dawny filtr kategorii (stare łącza i testy): przewija do grupy tematu.
+  A.ext.acts['uslugi-filtr'] = (t) => { const h = document.getElementById('h-cat-' + t.dataset.v); if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus(); } };
 
   /* ---------- kreator ---------- */
 

@@ -35,7 +35,7 @@
         (o.amount ? '<p class="s2-attn-amt">Kwota: <b>' + esc(U.money(o.amount)) + '</b></p>' : '') +
         '<div class="s2-attn-foot">' +
           '<button type="button" class="s2-why-btn" data-act="s2-why" aria-expanded="false" aria-controls="' + whyId + '">Dlaczego tutaj?' + ic('chevronRight', 16) + '</button>' +
-          '<button type="button" class="btn primary sm" ' + o.attrs + '>' + esc(o.verb) + ic('arrowRight', 16) + '</button>' +
+          '<button type="button" class="btn ' + (i === 0 ? 'primary' : 'secondary') + ' sm" ' + o.attrs + '>' + esc(o.verb) + ic('arrowRight', 16) + '</button>' +
         '</div>' +
         '<div class="s2-why" id="' + whyId + '" hidden>' +
           '<p><b>Skutek: ' + esc(o.consText) + '.</b> ' + esc(o.why || '') + '</p>' +
@@ -116,19 +116,19 @@
 
   /* ---------- Start ---------- */
 
+  // Na skróty: cztery czynności, których nie ma w pasku zakładek. „Załatw sprawę” to zakładka Usługi,
+  // a „Zapytaj Spinkę” to pole nad skrótami i środkowa zakładka, więc nie powtarzamy ich tutaj.
   const QUICK = [
     { attrs: 'data-go="skrzynka"', icon: 'scan', t: 'Wyjaśnij pismo', d: 'Zdjęcie lub PDF' },
-    { attrs: 'data-go="uslugi"', icon: 'cases', t: 'Załatw sprawę', d: '10 spraw krok po kroku' },
-    { attrs: 'data-go="skrzynka" data-id="dodaj"', icon: 'upload', t: 'Dodaj dokument', d: 'Do skrzynki' },
     { attrs: 'data-go="platnosci"', icon: 'coin', t: 'Opłać należność', d: '' },
     { attrs: 'data-go="kalendarz"', icon: 'calendar', t: 'Sprawdź termin', d: 'Kalendarz' },
-    { attrs: 'data-tab="chat"', icon: 'assistant', t: 'Zapytaj Spinkę', d: 'Tekstem lub głosem' }
+    { attrs: 'data-go="skrzynka" data-id="dodaj"', icon: 'upload', t: 'Dodaj dokument', d: 'Do skrzynki' }
   ];
   function start() {
     const attn = S.attention();
     const top = attn.slice(0, 3); const rest = attn.slice(3);
     const unpaid = S.payments.filter((p) => !st().paid[p.id]).length;
-    QUICK[3].d = unpaid ? A.plural(unpaid, 'należność', 'należności', 'należności') : 'Wszystko opłacone';
+    QUICK[1].d = unpaid ? A.plural(unpaid, 'należność', 'należności', 'należności') : 'Wszystko opłacone';
     const cases = A.progressItems();
     const sec = A.security ? A.security.status() : { tone: 'ok', text: 'Wszystko w porządku' };
     const s = A.screen('start',
@@ -139,7 +139,7 @@
           '<span><span class="sr-only">Bezpieczeństwo: </span>' + esc(sec.text) + '</span>' + ic('chevronRight', 16) + '</button></div>' +
       '<section class="sec s2-attn" aria-labelledby="h-attn">' +
         '<div class="sec-head pad"><h2 id="h-attn">Wymaga Twojej uwagi <span class="s2-count">' + attn.length + '</span></h2>' +
-          '<button type="button" class="btn-text" data-act="cases" data-which="todo">Sprawy</button></div>' +
+          '<button type="button" class="btn-text" data-act="cases" data-which="todo">Wszystkie</button></div>' +
         '<p class="s2-sec-lead pad">Najpierw to, co ma poważne skutki, potem to, co ma bliski termin.</p>' +
         (attn.length
           ? '<ol class="s2-attn-list pad">' + top.map(attnCard).join('') + '</ol>' +
@@ -148,10 +148,10 @@
           : '<div class="pad">' + U.empty('check', 'Nic nie wymaga teraz Twojej uwagi', 'Damy znać, gdy pojawi się termin, pismo albo płatność.') + '</div>') +
       '</section>' +
       '<div class="sec pad">' + A.askOne('ask-home') + '</div>' +
-      '<section class="sec s2-quick-sec" aria-labelledby="h-quick">' + U.secHead('h-quick', 'Szybkie działania', '') +
+      '<section class="sec s2-quick-sec" aria-labelledby="h-quick">' + U.secHead('h-quick', 'Na skróty', '') +
         '<ul class="s2-quick pad">' + QUICK.map((q) => U.tile(q.attrs, q.icon, q.t, q.d)).join('') + '</ul></section>' +
       '<section class="sec s2-adv" aria-labelledby="h-cases">' + U.secHead('h-cases', 'Twoje sprawy', '<button type="button" class="btn-text" data-act="cases" data-which="progress">Wszystkie (' + cases.length + ')</button>') +
-        (cases.length ? '<ul class="s2-cases pad">' + cases.slice(0, 3).map(caseCard).join('') + '</ul>' : '<div class="pad">' + U.empty('cases', 'Nie masz spraw w toku', 'Zacznij od „Załatw sprawę”.', '<button type="button" class="btn secondary" data-go="uslugi">Załatw sprawę</button>') + '</div>') +
+        (cases.length ? '<ul class="s2-cases pad">' + cases.slice(0, 3).map(caseCard).join('') + '</ul>' : '<div class="pad">' + U.empty('cases', 'Nie masz spraw w toku', 'Sprawy do załatwienia znajdziesz w Usługach.', '<button type="button" class="btn secondary" data-tab="uslugi">Przejdź do Usług</button>') + '</div>') +
       '</section>' +
       '<section class="sec s2-adv" aria-labelledby="h-docs2">' + U.secHead('h-docs2', 'Twoje dokumenty', '<button type="button" class="btn-text" data-tab="docs">Wszystkie (' + A.docs.length + ')</button>') +
         '<div class="pad">' + docsGrouped() + '</div></section>' +
@@ -167,22 +167,28 @@
 
   /* ---------- Więcej: moduły + profil ---------- */
 
+  // Więcej: listy w grupach zamiast siatki ośmiu kafelków. Wyszukiwarka i katalog spraw są w zakładce Usługi.
   const MODULES = [
-    { go: 'uslugi', icon: 'cases', t: 'Załatw za mnie', d: 'Kreatory spraw', tone: 'accent' },
-    { go: 'kalendarz', icon: 'calendar', t: 'Kalendarz', d: 'Wszystkie terminy' },
-    { go: 'skrzynka', icon: 'scan', t: 'Skrzynka dokumentów', d: 'Pisma, zdjęcia, PDF' },
-    { go: 'platnosci', icon: 'coin', t: 'Płatności', d: 'Należności i historia' },
-    { go: 'bezpieczenstwo', icon: 'shieldCheck', t: 'Bezpieczeństwo', d: 'Sesje, zgody, dostęp' },
-    { go: 'rodzina', icon: 'family', t: 'Rodzina', d: 'Profile i uprawnienia' },
-    { go: 'portfeleu', icon: 'globe', t: 'Portfel EU', d: 'Koncepcja eIDAS 2.0' },
-    { go: 'szukaj', icon: 'search', t: 'Szukaj', d: 'Sprawy, dokumenty, usługi' }
+    { group: 'Twoje sprawy', items: [
+      { go: 'cases', icon: 'cases', t: 'Sprawy', d: 'Do załatwienia i w toku', attrs: 'data-act="cases" data-which="todo"' },
+      { go: 'skrzynka', icon: 'scan', t: 'Skrzynka dokumentów', d: 'Pisma, zdjęcia, PDF' },
+      { go: 'kalendarz', icon: 'calendar', t: 'Kalendarz', d: 'Wszystkie terminy' },
+      { go: 'platnosci', icon: 'coin', t: 'Płatności', d: 'Należności i historia' }] },
+    { group: 'Ty i bliscy', items: [
+      { go: 'rodzina', icon: 'family', t: 'Rodzina', d: 'Profile i uprawnienia' },
+      { go: 'bezpieczenstwo', icon: 'shieldCheck', t: 'Bezpieczeństwo', d: 'Sesje, zgody, dostęp do danych' }] },
+    { group: 'Koncepcje', items: [
+      { go: 'portfeleu', icon: 'globe', t: 'Portfel EU', d: 'Koncepcja demonstracyjna, nie działająca usługa' }] }
   ];
+  const ALL_MODULES = MODULES.reduce((a, g) => a.concat(g.items), []);
   A.ext.screens.more = (p) => {
     const s = A.coreScreens.more(p);
     const hero = s.querySelector('.me-hero');
     if (hero) hero.insertAdjacentHTML('afterend',
-      '<section class="s2-hub" aria-labelledby="h-hub"><h2 id="h-hub" class="s2-hub-h">Moduły</h2>' +
-        '<ul class="s2-tiles">' + MODULES.map((m) => U.tile('data-go="' + m.go + '"', m.icon, m.t, m.d, m.tone)).join('') + '</ul></section>');
+      '<nav class="s2-hub" aria-label="Moduły aplikacji">' + MODULES.map((g, k) =>
+        '<section aria-labelledby="h-hub-' + k + '"><h2 id="h-hub-' + k + '" class="s2-cat-h">' + esc(g.group) + '</h2><ul class="group">' +
+          g.items.map((m) => U.linkRow(m.attrs || 'data-go="' + m.go + '"', m.icon, m.t, m.d)).join('') + '</ul></section>').join('') +
+      '</nav>');
     const w = s.querySelector('#me-w');
     const ul = w && w.closest('.me-part') && w.closest('.me-part').querySelector('ul.group');
     const sw = (key, title, sub) => '<li><button type="button" class="row switch" role="switch" data-setting="' + key + '" aria-checked="' + (A.settings[key] ? 'true' : 'false') + '">' +
@@ -195,34 +201,13 @@
 
   /* ---------- wyszukiwarka ---------- */
 
-  A.ext.screens.szukaj = (p) => {
-    const s = A.screen('szukaj',
-      '<div class="pad stack"><h1>Szukaj</h1>' +
-        '<form class="s2-search" role="search" autocomplete="off">' +
-          '<label class="sr-only" for="s2-q">Czego szukasz?</label>' + ic('search', 20) +
-          '<input id="s2-q" type="search" placeholder="np. paszport, OC, podatek" value="' + esc(p.q || '') + '" aria-describedby="s2-q-n">' +
-        '</form>' +
-        '<p class="s2-hint" id="s2-q-n" aria-live="polite"></p>' +
-        '<div id="s2-res"></div>' +
-        '<p class="foot-note">Szukam w danych tej demonstracji: sprawach, dokumentach, usługach, terminach i płatnościach.</p></div>');
-    const paint = () => {
-      const q = s.querySelector('#s2-q').value;
-      const res = U.searchAll(q);
-      s.querySelector('#s2-q-n').textContent = q.trim() ? (res.length ? 'Wyniki: ' + res.length : 'Brak wyników. Spróbuj innego słowa albo zapytaj Spinkę.') : 'Wpisz co najmniej jedno słowo.';
-      const groups = {};
-      res.forEach((r) => { (groups[r.group] = groups[r.group] || []).push(r); });
-      s.querySelector('#s2-res').innerHTML = Object.keys(groups).map((g) => '<h2 class="s2-res-h">' + esc(g) + '</h2><ul class="group">' +
-        groups[g].map((r) => U.linkRow(r.attrs, r.icon, r.title, r.sub)).join('') + '</ul>').join('') +
-        (q.trim() && !res.length ? '<button type="button" class="btn secondary wide" data-say="' + esc(q) + '">' + ic('assistant', 20) + 'Zapytaj Spinkę: „' + esc(q) + '”</button>' : '');
-    };
-    s._after = () => { const i = s.querySelector('#s2-q'); i.addEventListener('input', paint); paint(); if (!p.q) setTimeout(() => i.focus(), 60); };
-    return s;
-  };
+  // Wyszukiwarka mieszka na górze zakładki Usługi. Stary adres „szukaj” (głębokie łącza, przewodnik) prowadzi tam.
+  A.ext.screens.szukaj = (p) => A.ext.screens.uslugi(Object.assign({ focus: !(p && p.q) }, p));
   A.ext.search.push(() => (A.docs || []).map((d) => ({ group: 'Dokumenty', title: d.name, sub: d.key + ': ' + d.value, icon: d.icon, attrs: 'data-go="doc" data-id="' + d.id + '"', keys: d.eyebrow })));
   A.ext.search.push(() => (A.todo || []).map((t) => ({ group: 'Do załatwienia', title: t.title, sub: t.from, icon: t.icon, attrs: 'data-act="item" data-id="' + t.id + '"', keys: t.what })));
   A.ext.search.push(() => A.progressItems().map((c) => ({ group: 'Sprawy w toku', title: c.title, sub: c.statusText, icon: 'cases', attrs: 'data-act="cases" data-which="progress"' })));
   A.ext.search.push(() => S.payments.map((p) => ({ group: 'Płatności', title: p.title, sub: U.money(p.amount) + ' · ' + p.inst, icon: 'coin', attrs: 'data-go="platnosci" data-id="' + p.id + '"', keys: 'oplata zaplac platnosc' })));
-  A.ext.search.push(() => MODULES.map((m) => ({ group: 'Moduły', title: m.t, sub: m.d, icon: m.icon, attrs: 'data-go="' + m.go + '"' })));
+  A.ext.search.push(() => ALL_MODULES.map((m) => ({ group: 'Moduły', title: m.t, sub: m.d, icon: m.icon, attrs: m.attrs || 'data-go="' + m.go + '"' })));
 
   /* ---------- płatności (symulacja) ---------- */
 
@@ -292,5 +277,5 @@
   };
 
   A.ext.deep.platnosci = () => A.nav('platnosci');
-  A.ext.deep.szukaj = () => A.nav('szukaj');
+  A.ext.deep.szukaj = () => A.nav('uslugi', { focus: true });
 })(window.APP);

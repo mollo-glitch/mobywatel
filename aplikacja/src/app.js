@@ -16,7 +16,7 @@
 
   const KEY = 'proto-sprawy-ustawienia';
   // Rozmiar tekstu: 0 standardowy, 1 większy (dawne „bigText”), 2 największy. Kontrast: ciemniejsze linie i opisy.
-  const settings = { bigText: false, reduceMotion: false, textSize: 0, contrast: false, hc: false, simple: false };
+  const settings = { bigText: false, reduceMotion: false, textSize: 0, contrast: false, hc: false, simple: false, docView: 'cards' };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* brak pamięci przeglądarki */ }
   if (![0, 1, 2].includes(settings.textSize)) settings.textSize = settings.bigText ? 1 : 0;
   settings.bigText = settings.textSize > 0;
@@ -312,7 +312,7 @@
 
   /* ---------- nawigacja ---------- */
 
-  const TABS = ['start', 'docs', 'chat', 'cases', 'more'];
+  const TABS = ['start', 'docs', 'chat', 'uslugi', 'more'];
   let stack = [{ name: 'start' }];
   let carousels = [];
   const seenEnv = new Set(); // koperty, które już raz wjechały na Start
@@ -1364,14 +1364,21 @@
       return s;
     },
 
+    // Dwa widoki tych samych dokumentów: karty (karuzela) albo lista. Wybór jest zapamiętany w przeglądarce.
+    // Wcześniej oba były na ekranie naraz, więc każdy dokument występował dwa razy. Lista jest prawdziwą listą
+    // (czytnik ekranu podaje liczbę i pozycję), a karty nadal działają palcem, myszą, kółkiem i klawiaturą.
     docs() {
+      const list = settings.docView === 'list';
+      const opt = (v, label, icon) => '<button type="button" class="dv-opt" data-act="doc-view" data-v="' + v + '" aria-pressed="' + ((v === 'list') === list) + '">' + ic(icon, 20) + '<span>' + label + '</span></button>';
       const s = screen('docs',
-        '<div class="pad"><h1>Dokumenty</h1><p class="lead">Przesuń karty palcem, myszą, kółkiem albo strzałkami. Dotknij karty na środku, żeby zobaczyć szczegóły.</p></div>' +
-        '<div class="docs-host"></div>' +
-        '<section class="sec mark-accent" aria-labelledby="h-all"><div class="sec-head pad"><h2 id="h-all">Wszystkie dokumenty</h2></div>' + docListHtml() + '</section>' +
+        '<div class="pad docs-top"><h1>Dokumenty</h1>' +
+          '<div class="dv-switch" role="group" aria-label="Widok dokumentów">' + opt('cards', 'Karty', 'docs') + opt('list', 'Lista', 'list') + '</div></div>' +
+        (list
+          ? '<p class="lead pad">' + A.docs.length + ' dokumentów. Dotknij dokumentu, żeby zobaczyć dane i co możesz zrobić.</p>' + docListHtml()
+          : '<p class="lead pad">Przesuń karty palcem, myszą, kółkiem albo strzałkami. Dotknij karty na środku, żeby zobaczyć szczegóły.</p><div class="docs-host"></div>') +
         '<p class="foot-note pad">Karty są wzorami z fikcyjnymi danymi. Nie służą do potwierdzania tożsamości.</p>'
       );
-      docsBlock(s.querySelector('.docs-host'));
+      if (!list) docsBlock(s.querySelector('.docs-host'));
       return s;
     },
 
@@ -2642,6 +2649,15 @@
       case 'enter': enterApp(); break;
       case 'switch-profile': showLogin(); break;
       case 'cases': A.nav('cases', { seg: t.dataset.which === 'progress' ? 'progress' : 'todo' }); break;
+      case 'doc-view': {
+        if (settings.docView === t.dataset.v) break;
+        settings.docView = t.dataset.v === 'list' ? 'list' : 'cards';
+        saveSettings(); render();
+        const b = document.querySelector('[data-act="doc-view"][data-v="' + settings.docView + '"]');
+        if (b) b.focus();
+        A.announce(settings.docView === 'list' ? 'Widok listy dokumentów' : 'Widok kart dokumentów');
+        break;
+      }
       case 'open-env': Env.openTodo(t.dataset.id, t, true); break;
       case 'item': Env.openTodo(t.dataset.id, t, false); break;
       case 'item-go': {

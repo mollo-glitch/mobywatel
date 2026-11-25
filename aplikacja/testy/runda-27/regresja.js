@@ -1,11 +1,14 @@
 // Runda 25: testy regresyjne do poprawek 1–10 z audytu. argv: [2] port (domyślnie 8200). Wynik: lista { nr, co, ok, szczegoly }.
 // Spinka 2.0: koperty na Starcie zastąpiła lista „Wymaga Twojej uwagi”; ta sama koperta OC otwiera się z jej pierwszej pozycji.
+// Runda badań UX (11.2026): Dokumenty mają przełącznik „Karty / Lista”; kroki z wierszami listy włączają widok listy (listView).
 const L = require('./lib.js'); const fs = require('fs');
 L.BASE = 'http://127.0.0.1:' + (process.argv[2] || '8200');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const R = []; const ok = (nr, co, w, sz) => R.push({ nr, co, ok: !!w, szczegoly: sz });
 const PREV = 'data:text/html,<title>poprzednia</title><h1>Poprzednia strona</h1>';
 const inApp = (p) => p.url().startsWith(L.BASE);
+// Dokumenty mają dwa widoki (karty albo lista); testy wierszy listy przełączają na listę.
+const listView = async (p) => { if (await p.$('[data-act=doc-view][data-v=list][aria-pressed=false]')) { await p.click('[data-act=doc-view][data-v=list]'); await p.waitForTimeout(400); } };
 const scr = (p) => p.evaluate(() => { const v = document.querySelector('#main > .screen'); return v ? v.className.replace('screen ', '') : null; }).catch(() => null);
 const vis = (p, id) => p.evaluate((id) => { const e = document.getElementById(id); return !!e && !e.hidden; }, id).catch(() => null);
 const back = async (p) => { await p.goBack({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(900); };
@@ -17,7 +20,7 @@ const open = []; const L0 = L.open; L.open = async (o) => { const r = await L0(o
   for (const W of [390, 320]) {
     const { b, p, log } = await L.open({ w: W });
     await p.goto(PREV); await L.enter(p);
-    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500);
+    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await listView(p);
     await p.evaluate(() => { const r = document.querySelector('#main .doc-list .row[data-id=pojazd]'); r.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(300);
     const s0 = await p.evaluate(() => Math.round(document.querySelector('#main > .screen').scrollTop));
     await p.click('#main .doc-list .row[data-id=pojazd]'); await p.waitForTimeout(800);
@@ -28,7 +31,7 @@ const open = []; const L0 = L.open; L.open = async (o) => { const r = await L0(o
     // Dokument → „Kto ma dostęp” (głębokość 3) → wstecz ×2 → lista → wstecz → poza.
     await p.goForward().catch(() => {}); await p.waitForTimeout(1500);
     if (!inApp(p)) { await L.enter(p); }
-    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await p.click('#main .doc-list .row[data-id=dowod]'); await p.waitForTimeout(800);
+    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await listView(p); await p.click('#main .doc-list .row[data-id=dowod]'); await p.waitForTimeout(800);
     await p.click('#main [data-go=access]'); await p.waitForTimeout(700);
     await back(p); const d1 = await scr(p); await back(p); const d2 = await scr(p); await back(p);
     ok(1, W + ' px: dostęp do danych → wstecz → dokument → wstecz → lista → wstecz → poza', d1 === 'doc' && d2 === 'docs' && !inApp(p), { d1, d2, url: p.url().slice(0, 20) });
@@ -49,17 +52,17 @@ const open = []; const L0 = L.open; L.open = async (o) => { const r = await L0(o
     await back(p); ok(1, 'Start bez okien: wstecz opuszcza prototyp', !inApp(p), p.url().slice(0, 30));
     // „Wróć” w aplikacji, potem systemowy wstecz: bez „pustego” naciśnięcia.
     await p.goForward().catch(() => {}); await p.waitForTimeout(1500); if (!inApp(p)) await L.enter(p);
-    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await p.click('#main .doc-list .row[data-id=kdr]'); await p.waitForTimeout(800);
+    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await listView(p); await p.click('#main .doc-list .row[data-id=kdr]'); await p.waitForTimeout(800);
     await p.click('#topbar [data-act=back]'); await p.waitForTimeout(900); await back(p);
     ok(1, '„Wróć” w aplikacji, potem systemowy wstecz: od razu poza (bez pustego naciśnięcia)', !inApp(p), p.url().slice(0, 30));
     // Zakładka zamiast „Wróć”.
     await p.goForward().catch(() => {}); await p.waitForTimeout(1500); if (!inApp(p)) await L.enter(p);
-    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await p.click('#main .doc-list .row[data-id=kdr]'); await p.waitForTimeout(800);
+    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await listView(p); await p.click('#main .doc-list .row[data-id=kdr]'); await p.waitForTimeout(800);
     await p.click('.tabbar [data-tab=start]'); await p.waitForTimeout(900); await back(p);
     ok(1, 'zmiana zakładki ze szczegółów, potem wstecz: poza (bez pustego naciśnięcia)', !inApp(p), p.url().slice(0, 30));
     // Szybko: „Wróć” i od razu inny dokument, potem wstecz.
     await p.goForward().catch(() => {}); await p.waitForTimeout(1500); if (!inApp(p)) await L.enter(p);
-    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await p.click('#main .doc-list .row[data-id=kdr]'); await p.waitForTimeout(800);
+    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await listView(p); await p.click('#main .doc-list .row[data-id=kdr]'); await p.waitForTimeout(800);
     await p.click('#topbar [data-act=back]'); await p.click('#main .doc-list .row[data-id=ekuz]'); await p.waitForTimeout(1200);
     const q0 = await p.evaluate(() => document.querySelector('#main h1').textContent); await back(p);
     ok(1, 'szybko „Wróć” i inny dokument, potem wstecz: wraca na listę', q0 === 'Karta EKUZ' && (await scr(p)) === 'docs' && inApp(p), { q0, ekran: await scr(p) });
@@ -161,10 +164,11 @@ const open = []; const L0 = L.open; L.open = async (o) => { const r = await L0(o
   for (const W of [390, 1280]) {
     const { b, p } = await L.open({ w: W }); await L.enter(p); const dups = {};
     const chk = async (label) => { const d = await p.evaluate(() => { const ids = {}; document.querySelectorAll('[id]').forEach((e) => { ids[e.id] = (ids[e.id] || 0) + 1; }); return Object.keys(ids).filter((k) => ids[k] > 1); }); if (d.length) dups[label] = d; };
-    await chk('Start'); for (const t of ['docs', 'cases', 'chat', 'more']) { await p.click('.tabbar [data-tab=' + t + ']'); await p.waitForTimeout(500); await chk(t); }
+    await chk('Start'); for (const t of ['docs', 'uslugi', 'chat', 'more']) { await p.click('.tabbar [data-tab=' + t + ']'); await p.waitForTimeout(500); await chk(t); }
+    await p.evaluate(() => APP.nav('cases', { seg: 'todo' })); await p.waitForTimeout(500); await chk('Sprawy'); await p.click('#topbar [data-act=back]'); await p.waitForTimeout(400);
     await p.click('[data-go=about]'); await p.waitForTimeout(500); await chk('O prototypie'); const dd = await p.evaluate(() => Array.from(document.querySelectorAll('#main .guide-fine, .guide .guide-fine')).map((x) => x.textContent.includes('26 października 2026')));
     await p.click('#topbar [data-act=back]'); await p.waitForTimeout(400); await p.click('[data-go=access]'); await p.waitForTimeout(500); await chk('Dostęp');
-    ok(7, W + ' px: żaden identyfikator się nie powtarza (Start, 4 zakładki, O prototypie, dostęp); data pokazu nadal widoczna', !Object.keys(dups).length && dd.length >= 1 && dd.every(Boolean), { dups, dataWidoczna: dd });
+    ok(7, W + ' px: żaden identyfikator się nie powtarza (Start, 4 zakładki, Sprawy, O prototypie, dostęp); data pokazu nadal widoczna', !Object.keys(dups).length && dd.length >= 1 && dd.every(Boolean), { dups, dataWidoczna: dd });
     await b.close();
   }
     });
@@ -194,20 +198,20 @@ const open = []; const L0 = L.open; L.open = async (o) => { const r = await L0(o
 // ---------- 10. Wymuszone kolory ----------
   await sec(10, 'wymuszone kolory', async () => {
   { const { b, p } = await L.open({ w: 390, forced: true }); await L.enter(p);
-    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await p.click('#main .doc-list .row[data-id=pojazd]'); await p.waitForTimeout(900);
+    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await listView(p); await p.click('#main .doc-list .row[data-id=pojazd]'); await p.waitForTimeout(900);
     const d = await p.evaluate(() => { const st = (e) => { const c = getComputedStyle(e); return { obrys: c.borderTopStyle + ' ' + c.borderTopWidth, zaznaczenie: c.outlineStyle + ' ' + c.outlineWidth, tlo: c.backgroundColor }; };
       const cur = document.querySelector('.doc-hero .on > .dcard'); const nb = document.querySelector('.doc-hero .on').nextElementSibling.firstElementChild; const dots = Array.from(document.querySelectorAll('.doc-hero .car-dots i'));
       const nr = nb.getBoundingClientRect();
       return { karta: st(cur), sasiad: { ...st(nb), widocznyNaEkranie: nr.left < innerWidth && nr.right > 0 }, kropka: st(dots[0]), kropkaWybrana: st(dots.find((x) => x.classList.contains('on'))) }; });
     await p.screenshot({ path: 'r25-10-wymuszone-kolory.png' });
     ok(10, 'wymuszone kolory: karta i sąsiad z obrysem, wybrana karta z zaznaczeniem, kropki widoczne i różne', /solid 2px/.test(d.karta.obrys) && /solid 2px/.test(d.sasiad.obrys) && d.sasiad.widocznyNaEkranie && /solid 3px/.test(d.karta.zaznaczenie) && d.kropka.tlo !== 'rgba(0, 0, 0, 0)' && d.kropkaWybrana.tlo !== d.kropka.tlo, d);
-    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500);
+    await p.click('.tabbar [data-tab=docs]'); await p.waitForTimeout(500); await p.click('[data-act=doc-view][data-v=cards]'); await p.waitForTimeout(500);
     const c = await p.evaluate(() => { const f = document.querySelector('.car-stage .dcard.is-front'); const cs = getComputedStyle(f); return cs.outlineStyle + ' ' + cs.outlineWidth + ' / ' + cs.borderTopStyle; });
     ok(10, 'wymuszone kolory: karta z przodu karuzeli Dokumentów ma obrys i zaznaczenie', /solid 3px/.test(c) && / solid$/.test(c), c);
     await b.close(); }
   });
   fs.writeFileSync('regresja-wynik.json', JSON.stringify(R, null, 1));
   const bad = R.filter((r) => !r.ok);
-  R.forEach((r) => console.log((r.ok ? '✓' : '✗') + ' [' + r.nr + '] ' + r.co + (r.ok ? '' : '\n      ' + JSON.stringify(r.szczegoly).slice(0, 600))));
+  R.forEach((r) => console.log((r.ok ? '✓' : '✗') + ' [' + r.nr + '] ' + r.co + (r.ok ? '' : '\n      ' + String(JSON.stringify(r.szczegoly)).slice(0, 600))));
   console.log('\nRAZEM', R.length, '| nieudane', bad.length);
 })();

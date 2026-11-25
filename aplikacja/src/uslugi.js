@@ -208,31 +208,90 @@
   ];
   A.uslugi = { list: PROC, byId: (id) => PROC.find((p) => p.id === id) };
 
-  /* ---------- katalog ---------- */
+  /* ---------- katalog: zakładka „Usługi” ---------- */
 
-  let filtr = 'all';
+  // Zakładka „Usługi”: wyszukiwarka na górze (szuka we wszystkim: sprawach, dokumentach, pismach, płatnościach),
+  // pod nią wersje robocze, „Pisma i płatności” i sprawy pogrupowane według tematu. Listy zamiast kart, żeby dało się
+  // przeczytać katalog od góry do dołu; każda grupa ma nagłówek, więc czytnik ekranu przeskakuje między tematami.
+  const TEMATY = CATS.filter((c) => c.id !== 'all');
+  const TOOLS = [
+    { go: 'skrzynka', icon: 'scan', t: 'Wyjaśnij pismo', d: () => 'Zdjęcie albo PDF: termin, kwota i co zrobić' },
+    { go: 'platnosci', icon: 'coin', t: 'Płatności', d: () => { const n = A.s2.payments.filter((x) => !st().paid[x.id]).length; return n ? A.plural(n, 'należność', 'należności', 'należności') + ' do zapłaty' : 'Wszystko opłacone'; } },
+    { go: 'kalendarz', icon: 'calendar', t: 'Kalendarz terminów', d: () => 'Pisma, dokumenty, OC i płatności w jednym miejscu' }
+  ];
+  const costPill = (x) => (x.cost ? U.pill(x.cost.amount ? 'Płatne' : 'Bezpłatnie', x.cost.amount ? 'warn' : 'ok') : U.pill('Prowadzi do rozpoczętej sprawy', 'info'));
+  const procRow = (x) =>
+    '<li><button type="button" class="row s2-svc" data-go="proces" data-id="' + x.id + '">' +
+      '<span class="row-ic tone-neutral" aria-hidden="true">' + ic(x.icon, 24) + '</span>' +
+      '<span class="row-main"><span class="row-title">' + esc(x.title) + '</span><span class="row-meta">' + esc(x.lead) + '</span>' +
+        '<span class="s2-svc-m">' + costPill(x) + (st().drafts[x.id] ? U.pill('Wersja robocza', 'info') : '') + '</span></span>' +
+      '<span class="row-go" aria-hidden="true">' + ic('chevronRight', 20) + '</span></button></li>';
+
+  // Wyniki wyszukiwania pogrupowane; w Usługach sprawy do załatwienia idą pierwsze.
+  const GROUP_ORDER = ['Załatw za mnie', 'Do załatwienia', 'Sprawy w toku', 'Dokumenty', 'Płatności'];
+  function resultsHtml(q) {
+    const res = U.searchAll(q);
+    const groups = {};
+    res.forEach((r) => { (groups[r.group] = groups[r.group] || []).push(r); });
+    const names = Object.keys(groups).sort((a, b) => ((GROUP_ORDER.indexOf(a) + 1) || 99) - ((GROUP_ORDER.indexOf(b) + 1) || 99));
+    return {
+      n: res.length,
+      html: names.map((g) => '<h2 class="s2-res-h">' + esc(g) + ' <span class="s2-count-q">' + groups[g].length + '</span></h2><ul class="group">' +
+        groups[g].map((r) => U.linkRow(r.attrs, r.icon, r.title, r.sub)).join('') + '</ul>').join('') +
+        (res.length ? '' : '<div class="s2-noresult"><p>Nie znalazłam nic dla „' + esc(q.trim()) + '”. Spróbuj krótszego słowa, np. „dowód”, „OC”, „dziecko”.</p>' +
+          '<button type="button" class="btn secondary wide" data-say="' + esc(q) + '">' + ic('assistant', 20) + 'Zapytaj Spinkę: „' + esc(q.trim()) + '”</button></div>')
+    };
+  }
+  A.s2Results = resultsHtml;
+
   function catalog(p) {
-    const list = PROC.filter((x) => filtr === 'all' || x.cat === filtr);
-    const drafts = Object.keys(st().drafts);
-    return A.screen('uslugi',
-      '<div class="pad stack"><h1>Załatw za mnie</h1>' +
-        '<p class="lead">Wybierz sprawę. Spinka przeprowadzi Cię krok po kroku: co jest potrzebne, co wypełni sama, ile to kosztuje i co się stanie. Każdą decyzję podejmujesz Ty.</p>' +
-        '<div class="s2-banner">' + U.sim('Symulacja') + '<p>Kreatory działają na fikcyjnych danych. Nic nie jest wysyłane do urzędów, a ekran końcowy nie jest urzędowym potwierdzeniem.</p></div>' +
-        (drafts.length ? '<section aria-labelledby="h-drafts"><h2 id="h-drafts">Wersje robocze</h2><ul class="group">' +
-          drafts.map((id) => { const x = A.uslugi.byId(id); const d = st().drafts[id]; return x ? U.linkRow('data-go="proces" data-id="' + id + '"', 'edit', x.title, 'Krok ' + (d.step + 1) + ' z ' + KROKI.length + ' · zapisana ' + T.fmtShort(A.store.fromIso(d.saved) || T.today)) : ''; }).join('') + '</ul></section>' : '') +
-        '<h2 class="sr-only">Wszystkie sprawy</h2>' +
-        U.chips('uslugi-filtr', CATS.map((c) => Object.assign({ n: c.id === 'all' ? PROC.length : PROC.filter((x) => x.cat === c.id).length }, c)), filtr, 'Rodzaj sprawy') +
-        '<ul class="s2-proc-list" aria-live="polite">' + list.map((x) =>
-          '<li><button type="button" class="s2-proc" data-go="proces" data-id="' + x.id + '">' +
-            '<span class="s2-proc-ic" aria-hidden="true">' + ic(x.icon, 24) + '</span>' +
-            '<span class="s2-proc-t"><span class="s2-proc-n">' + esc(x.title) + '</span><span class="s2-proc-d">' + esc(x.lead) + '</span>' +
-            '<span class="s2-proc-m">' + (x.cost ? U.pill(x.cost.amount ? 'Płatne' : 'Bezpłatnie', x.cost.amount ? 'warn' : 'ok') : U.pill('Prowadzi do rozpoczętej sprawy', 'info')) + (st().drafts[x.id] ? U.pill('Wersja robocza', 'info') : '') + '</span></span>' +
-            '<span class="row-go" aria-hidden="true">' + ic('chevronRight', 20) + '</span></button></li>').join('') + '</ul>' +
-        '<button type="button" class="btn secondary wide" data-tab="chat">' + ic('assistant', 20) + 'Nie ma Twojej sprawy? Zapytaj Spinkę</button>' +
+    const q = (p && p.q) || '';
+    const drafts = Object.keys(st().drafts).filter((id) => A.uslugi.byId(id));
+    const s = A.screen('uslugi',
+      '<div class="pad stack"><h1>Usługi</h1>' +
+        '<form class="s2-search" role="search" autocomplete="off">' +
+          '<label class="sr-only" for="u-q">Szukaj usługi, dokumentu albo sprawy</label>' + ic('search', 20) +
+          '<input id="u-q" type="search" enterkeyhint="search" placeholder="np. paszport, OC, dziecko" value="' + esc(q) + '" aria-describedby="u-q-n">' +
+        '</form>' +
+        '<p class="s2-hint" id="u-q-n" aria-live="polite"></p>' +
+        '<div id="u-res" class="stack"></div>' +
+        '<div id="u-cat" class="stack">' +
+          (drafts.length ? '<section aria-labelledby="h-drafts"><h2 id="h-drafts" class="s2-cat-h">Dokończ</h2><ul class="group">' +
+            drafts.map((id) => { const x = A.uslugi.byId(id); const d = st().drafts[id]; return U.linkRow('data-go="proces" data-id="' + id + '"', 'edit', x.title, 'Wersja robocza · krok ' + (d.step + 1) + ' z ' + KROKI.length + ' · zapisana ' + T.fmtShort(A.store.fromIso(d.saved) || T.today)); }).join('') + '</ul></section>' : '') +
+          '<section aria-labelledby="h-tools"><h2 id="h-tools" class="s2-cat-h">Pisma i płatności</h2><ul class="group">' +
+            TOOLS.map((t) => U.linkRow('data-go="' + t.go + '"', t.icon, t.t, t.d())).join('') + '</ul></section>' +
+          '<p class="s2-cat-lead">Sprawy, które Spinka przeprowadzi krok po kroku: co jest potrzebne, co wypełni sama, ile to kosztuje i co się stanie.</p>' +
+          TEMATY.map((c) => {
+            const list = PROC.filter((x) => x.cat === c.id);
+            if (!list.length) return '';
+            return '<section aria-labelledby="h-cat-' + c.id + '"><h2 id="h-cat-' + c.id + '" class="s2-cat-h">' + ic(c.icon, 20) + '<span>' + esc(c.label) + '</span></h2>' +
+              '<ul class="group">' + list.map(procRow).join('') + '</ul></section>';
+          }).join('') +
+          '<p class="s2-simline">' + U.sim('Symulacja') + '<span>Kreatory działają na fikcyjnych danych. Nic nie trafia do urzędu, a ekran końcowy nie jest urzędowym potwierdzeniem.</span></p>' +
+          '<button type="button" class="btn secondary wide" data-tab="chat">' + ic('assistant', 20) + 'Nie ma Twojej sprawy? Zapytaj Spinkę</button>' +
+        '</div>' +
       '</div>');
+    const paint = () => {
+      const v = s.querySelector('#u-q').value;
+      const on = !!v.trim();
+      const r = on ? resultsHtml(v) : { n: 0, html: '' };
+      s.querySelector('#u-res').innerHTML = r.html;
+      s.querySelector('#u-res').hidden = !on;
+      s.querySelector('#u-cat').hidden = on;
+      s.querySelector('#u-q-n').textContent = on ? (r.n ? 'Wyniki: ' + r.n : 'Brak wyników.') : '';
+    };
+    s._after = () => {
+      const i = s.querySelector('#u-q');
+      i.addEventListener('input', paint);
+      s.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); i.blur(); });
+      paint();
+      if (p && p.focus) setTimeout(() => i.focus(), 60);
+    };
+    return s;
   }
   A.ext.screens.uslugi = catalog;
-  A.ext.acts['uslugi-filtr'] = (t) => { filtr = t.dataset.v; A.render(); const b = document.querySelector('[data-act="uslugi-filtr"][data-v="' + filtr + '"]'); if (b) b.focus(); };
+  // Dawny filtr kategorii (stare łącza i testy): przewija do grupy tematu.
+  A.ext.acts['uslugi-filtr'] = (t) => { const h = document.getElementById('h-cat-' + t.dataset.v); if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus(); } };
 
   /* ---------- kreator ---------- */
 

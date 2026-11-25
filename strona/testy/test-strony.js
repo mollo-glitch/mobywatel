@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const cryp
 const [, , P1, P2, AXE_PATH] = process.argv;
 const A = 'http://127.0.0.1:' + P1; const B = 'http://127.0.0.1:' + P2;
 const AXE = fs.readFileSync(AXE_PATH || require.resolve('axe-core/axe.min.js'), 'utf8');
-const APLIKACJA_MD5 = 'fe870d5d304babce8a905b8f6363e628'; // Spinka 2.0 (poprzednio cb686642 przed poprawką fokusu, 5a17aa7e runda 34: korona)
+const APLIKACJA_MD5 = '4376d0f0cd43eb8fd6240ddb966d40b7'; // runda badań UX: zakładka Usługi, widok dokumentów (poprzednio fe870d5d Spinka 2.0, cb686642 przed poprawką fokusu)
 const R = []; const ok = (co, w, sz) => R.push({ co, ok: !!w, sz });
 const H = { 320: 568, 390: 844, 1280: 800 };
 // Elementy jeszcze nieodsłonięte (30% krycia do chwili wejścia w widok: .odslona i etapy sekwencji .stan) pomijamy; po odsłonięciu axe sprawdza je w pełnym kolorze.

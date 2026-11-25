@@ -6,9 +6,9 @@
   "szczegoly": {
    "app": true,
    "ekran": "docs",
-   "przew": 432,
+   "przew": 0,
    "fokus": "pojazd",
-   "przewPrzed": 432
+   "przewPrzed": 0
   }
  },
  {
@@ -45,9 +45,9 @@
   "szczegoly": {
    "app": true,
    "ekran": "docs",
-   "przew": 590,
+   "przew": 252,
    "fokus": "pojazd",
-   "przewPrzed": 590
+   "przewPrzed": 252
   }
  },
  {
@@ -98,13 +98,13 @@
   "nr": 1,
   "co": "arkusz głosowy: wstecz zamyka arkusz",
   "ok": true,
-  "szczegoly": "http://127.0.0.1:8200/index.ht"
+  "szczegoly": "http://127.0.0.1:8300/index.ht"
  },
  {
   "nr": 1,
   "co": "panel wiadomości: wstecz zamyka panel",
   "ok": true,
-  "szczegoly": "http://127.0.0.1:8200/index.ht"
+  "szczegoly": "http://127.0.0.1:8300/index.ht"
  },
  {
   "nr": 1,
@@ -415,7 +415,7 @@
  },
  {
   "nr": 7,
-  "co": "390 px: żaden identyfikator się nie powtarza (Start, 4 zakładki, O prototypie, dostęp); data pokazu nadal widoczna",
+  "co": "390 px: żaden identyfikator się nie powtarza (Start, 4 zakładki, Sprawy, O prototypie, dostęp); data pokazu nadal widoczna",
   "ok": true,
   "szczegoly": {
    "dups": {},
@@ -427,7 +427,7 @@
  },
  {
   "nr": 7,
-  "co": "1280 px: żaden identyfikator się nie powtarza (Start, 4 zakładki, O prototypie, dostęp); data pokazu nadal widoczna",
+  "co": "1280 px: żaden identyfikator się nie powtarza (Start, 4 zakładki, Sprawy, O prototypie, dostęp); data pokazu nadal widoczna",
   "ok": true,
   "szczegoly": {
    "dups": {},

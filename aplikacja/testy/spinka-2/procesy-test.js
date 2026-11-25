@@ -4,7 +4,7 @@
 // po odświeżeniu, potwierdzenie, status, sprawa w „Sprawach”), płatności, skrzynkę (OCR, warstwy, kalendarz, przypisanie,
 // własny plik), kalendarz (miesiące, filtry, klawiatura, przypomnienie), bezpieczeństwo, rodzinę, portfel EU, tryb
 // demonstracyjny Spinki (6 pytań przykładowych, źródła, stany), wyszukiwarkę, wysoki kontrast, tryb uproszczony,
-// ograniczony ruch, przyciski bez działania, fokus niezasłonięty przez pasek kreatora (WCAG 2.2, 2.4.11), przewijanie w bok
+// ograniczony ruch, przyciski bez działania, zakładka Usługi z wyszukiwarką, widok dokumentów (karty/lista), fokus niezasłonięty przez pasek kreatora (WCAG 2.2, 2.4.11), przewijanie w bok
 // przy 320 px i axe (WCAG 2.1 A/AA) na nowych ekranach.
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const [, , PORT, AXE_PATH] = process.argv;
@@ -47,7 +47,7 @@ const overflow = (p) => p.evaluate(() => { const m = document.querySelector('#ma
   // 1. Centrum spraw
   { const { c, p, errs } = await open(b);
     const sec = await p.evaluate(() => Array.from(document.querySelectorAll('#main h2')).map((h) => h.textContent.replace(/\d+/g, '').trim()));
-    ok('Start: sekcje „Wymaga Twojej uwagi”, „Szybkie działania”, „Twoje sprawy”, „Twoje dokumenty”', ['Wymaga Twojej uwagi', 'Szybkie działania', 'Twoje sprawy', 'Twoje dokumenty'].every((x) => sec.includes(x)), sec);
+    ok('Start: sekcje „Wymaga Twojej uwagi”, „Na skróty”, „Twoje sprawy”, „Twoje dokumenty”', ['Wymaga Twojej uwagi', 'Na skróty', 'Twoje sprawy', 'Twoje dokumenty'].every((x) => sec.includes(x)), sec);
     const order = await p.evaluate(() => Array.from(document.querySelectorAll('.s2-attn-item')).map((x) => x.dataset.attn));
     ok('Start: kolejność według skutków i terminu (OC, narodziny, pismo pierwsze)', order[0] === 'todo:oc' && order[1] === 'family:narodziny' && order[2] === 'todo:pismo-us', order);
     await p.click('.s2-attn-item .s2-why-btn'); await wait(p, 300);
@@ -60,10 +60,12 @@ const overflow = (p) => p.evaluate(() => { const m = document.querySelector('#ma
     const sec2 = await text(p, '.s2-secchip');
     ok('Start: data w prototypie i wskaźnik bezpieczeństwa z tekstem', /1 sprawa do sprawdzenia/.test(sec2) && !!(await text(p, '.s2-today')), sec2);
     const quick = await p.evaluate(() => Array.from(document.querySelectorAll('.s2-quick .s2-tile')).map((x) => x.querySelector('.s2-tile-t').textContent));
-    ok('Start: 6 szybkich działań', quick.length === 6 && ['Wyjaśnij pismo', 'Załatw sprawę', 'Dodaj dokument', 'Opłać należność', 'Sprawdź termin', 'Zapytaj Spinkę'].every((x) => quick.includes(x)), quick);
+    ok('Start: 4 skróty (bez powtórzeń zakładek Usługi i Spinka)', quick.length === 4 && ['Wyjaśnij pismo', 'Dodaj dokument', 'Opłać należność', 'Sprawdź termin'].every((x) => quick.includes(x)), quick);
+    const lead = await p.evaluate(() => ({ primary: document.querySelectorAll('.s2-attn-list .btn.primary').length, first: !!document.querySelector('.s2-attn-item.s2-lead .btn.primary') }));
+    ok('Start: tylko najważniejsza sprawa ma przycisk główny', lead.primary === 1 && lead.first, lead);
     const dest = [];
-    for (let i = 0; i < 6; i++) { await nav(p, 'start'); await wait(p, 300); await p.locator('.s2-quick .s2-tile').nth(i).click(); await wait(p, 500); dest.push(await scr(p)); }
-    ok('Szybkie działania prowadzą do: skrzynka, usługi, skrzynka, płatności, kalendarz, Spinka', dest.join() === 'skrzynka,uslugi,skrzynka,platnosci,kalendarz,chat', dest);
+    for (let i = 0; i < 4; i++) { await nav(p, 'start'); await wait(p, 300); await p.locator('.s2-quick .s2-tile').nth(i).click(); await wait(p, 500); dest.push(await scr(p)); }
+    ok('Skróty prowadzą do: skrzynka, płatności, kalendarz, skrzynka', dest.join() === 'skrzynka,platnosci,kalendarz,skrzynka', dest);
     await nav(p, 'start'); await wait(p, 300);
     const groups = await p.evaluate(() => ({ g: Array.from(document.querySelectorAll('.s2-docgroup-h')).map((x) => x.textContent), links: Array.from(document.querySelectorAll('.s2-doc-link')).map((x) => x.textContent.trim()) }));
     ok('Start: dokumenty w grupach i powiązane ze sprawami', groups.g.length === 3 && groups.links.some((l) => /nowy dowód/.test(l)) && groups.links.some((l) => /OC/.test(l)), groups);
@@ -225,12 +227,27 @@ const overflow = (p) => p.evaluate(() => { const m = document.querySelector('#ma
     const hist = await p.evaluate(() => document.querySelector('#eu-h').parentElement.textContent);
     ok('Portfel EU: domyślnie tylko potrzebne dane (bez daty urodzenia), błąd przy pustym wyborze, weryfikacja (symulacja), historia zgód', !pre.includes('born') && !pre.includes('nat') && /Zaznacz/.test(ee || '') && /symulacja/.test(res.h || '') && /Aluguer/.test(hist), { pre, h: res.h });
     ok('Portfel EU: wyraźne oznaczenie koncepcji', /To nie jest działający Europejski Portfel/.test(await text(p, '.s2-banner.warn')));
-    await nav(p, 'szukaj'); await wait(p, 400);
-    await p.fill('#s2-q', 'paszport'); await wait(p, 300);
-    const sr = await p.evaluate(() => Array.from(document.querySelectorAll('#s2-res .row-title')).map((x) => x.textContent));
-    await p.fill('#s2-q', 'qwertyzz'); await wait(p, 300);
-    const none = await p.evaluate(() => ({ n: document.getElementById('s2-q-n').textContent, ask: !!document.querySelector('#s2-res [data-say]') }));
-    ok('Szukaj: wyniki z usług, rodziny i kalendarza; przy braku wyników podpowiedź i „Zapytaj Spinkę”', sr.includes('Wniosek o paszport') && sr.length >= 3 && /Brak wyników/.test(none.n) && none.ask, { sr: sr.slice(0, 6), none });
+    await p.click('.tabbar [data-tab=uslugi]'); await wait(p, 400);
+    const cat = await p.evaluate(() => ({ h: Array.from(document.querySelectorAll('#u-cat h2')).map((x) => x.textContent.trim()), rows: document.querySelectorAll('#u-cat .s2-svc').length, tab: document.querySelector('.tabbar [data-tab=uslugi]').getAttribute('aria-current') }));
+    ok('Usługi: zakładka z „Pisma i płatności” i sprawami w grupach tematów (10 kreatorów)', cat.tab === 'page' && cat.h.includes('Pisma i płatności') && cat.h.includes('Rodzina') && cat.h.includes('Pojazd') && cat.rows === 10, cat);
+    await p.fill('#u-q', 'paszport'); await wait(p, 300);
+    const sr = await p.evaluate(() => ({ t: Array.from(document.querySelectorAll('#u-res .row-title')).map((x) => x.textContent), first: (document.querySelector('#u-res h2') || {}).textContent, catHidden: document.getElementById('u-cat').hidden }));
+    await p.fill('#u-q', 'qwertyzz'); await wait(p, 300);
+    const none = await p.evaluate(() => ({ n: document.getElementById('u-q-n').textContent, ask: !!document.querySelector('#u-res [data-say]') }));
+    ok('Usługi: wyszukiwarka na górze, wyniki od spraw do załatwienia, przy braku wyników „Zapytaj Spinkę”', sr.t.includes('Wniosek o paszport') && sr.t.length >= 3 && /^Załatw za mnie/.test(sr.first) && sr.catHidden && /Brak wyników/.test(none.n) && none.ask, { sr, none });
+    await p.fill('#u-q', ''); await wait(p, 200);
+    ok('Usługi: wyczyszczenie pola przywraca katalog', await p.evaluate(() => !document.getElementById('u-cat').hidden && document.getElementById('u-res').hidden));
+    await nav(p, 'docs'); await wait(p, 400);
+    const v1 = await p.evaluate(() => ({ car: !!document.querySelector('.docs-host .car-stage, .docs-host .dcard'), list: !!document.querySelector('.screen.docs .doc-list') }));
+    await p.click('[data-act=doc-view][data-v=list]'); await wait(p, 400);
+    const v2 = await p.evaluate(() => ({ car: !!document.querySelector('.docs-host'), n: document.querySelectorAll('.screen.docs .doc-list > li').length, pressed: document.querySelector('[data-act=doc-view][data-v=list]').getAttribute('aria-pressed'), focus: document.activeElement.dataset.v }));
+    await p.reload(); await wait(p, 1500);
+    if (await p.$('[data-act=skip-splash]:visible')) { await p.click('[data-act=skip-splash]'); await wait(p, 600); }
+    if (await p.$('#entry:not([hidden])')) { await p.click('[data-act=entry-demo]'); await wait(p, 250); await p.click('[data-act=enter]'); await wait(p, 900); }
+    await nav(p, 'docs'); await wait(p, 400);
+    const v3 = await p.evaluate(() => !!document.querySelector('.screen.docs .doc-list') && !document.querySelector('.docs-host'));
+    await p.click('[data-act=doc-view][data-v=cards]'); await wait(p, 300);
+    ok('Dokumenty: karty albo lista (bez dublowania), przełącznik aria-pressed, wybór zapamiętany po odświeżeniu', v1.car && !v1.list && !v2.car && v2.n === 6 && v2.pressed === 'true' && v2.focus === 'list' && v3, { v1, v2, v3 });
     ok('Bezpieczeństwo, rodzina, portfel, szukaj: bez błędów strony', errs.length === 0, errs);
     await c.close(); }
 
@@ -266,8 +283,8 @@ const overflow = (p) => p.evaluate(() => { const m = document.querySelector('#ma
   // 6. Dostępność: wysoki kontrast, tryb uproszczony, ograniczony ruch, axe, martwe przyciski, 320 px
   { const { c, p, errs } = await open(b);
     await p.click('.tabbar [data-tab=more]'); await wait(p, 400);
-    const hub = await p.evaluate(() => Array.from(document.querySelectorAll('.s2-hub .s2-tile-t')).map((x) => x.textContent));
-    ok('Więcej: moduły (Załatw za mnie, Kalendarz, Skrzynka, Płatności, Bezpieczeństwo, Rodzina, Portfel EU, Szukaj) nad profilem', hub.length === 8, hub);
+    const hub = await p.evaluate(() => ({ h: Array.from(document.querySelectorAll('.s2-hub h2')).map((x) => x.textContent), rows: Array.from(document.querySelectorAll('.s2-hub .row-title')).map((x) => x.textContent) }));
+    ok('Więcej: moduły w trzech grupach list (Twoje sprawy, Ty i bliscy, Koncepcje), w tym Sprawy', hub.h.join() === 'Twoje sprawy,Ty i bliscy,Koncepcje' && hub.rows.length === 7 && hub.rows.includes('Sprawy'), hub);
     await p.click('[data-setting=hc]'); await wait(p, 300);
     const hc = await p.evaluate(() => ({ cls: document.documentElement.classList.contains('wysoki-kontrast'), bg: getComputedStyle(document.querySelector('#main > .screen')).backgroundColor, aria: document.querySelector('[data-setting=hc]').getAttribute('aria-checked') }));
     ok('Wysoki kontrast: klasa na stronie, czarne tło, przełącznik aria-checked', hc.cls && hc.bg === 'rgb(0, 0, 0)' && hc.aria === 'true', hc);
@@ -276,9 +293,9 @@ const overflow = (p) => p.evaluate(() => { const m = document.querySelector('#ma
     await p.click('[data-setting=hc]'); await p.click('[data-setting=simple]'); await wait(p, 300);
     await p.click('.tabbar [data-tab=start]'); await wait(p, 400);
     const simple = await p.evaluate(() => ({ adv: Array.from(document.querySelectorAll('.s2-adv')).every((x) => getComputedStyle(x).display === 'none'), attn: document.querySelectorAll('.s2-attn-item').length, quick: document.querySelectorAll('.s2-quick .s2-tile').length }));
-    ok('Tryb uproszczony: na Starcie tylko „Wymaga uwagi”, szybkie działania i pytanie do Spinki', simple.adv && simple.attn >= 1 && simple.quick === 6, simple);
+    ok('Tryb uproszczony: na Starcie tylko „Wymaga uwagi”, skróty i pytanie do Spinki', simple.adv && simple.attn >= 1 && simple.quick === 4, simple);
     await p.click('.tabbar [data-tab=more]'); await wait(p, 300); await p.click('[data-setting=simple]'); await wait(p, 200);
-    const screens = [['start'], ['uslugi'], ['proces', { id: 'zgloszenie' }], ['skrzynka'], ['kalendarz'], ['platnosci'], ['bezpieczenstwo'], ['aktualizacje'], ['rodzina'], ['osoba', { id: 'zosia' }], ['osoba', { id: 'maluch' }], ['portfeleu'], ['szukaj'], ['more']];
+    const screens = [['start'], ['uslugi'], ['more'], ['docs'], ['proces', { id: 'zgloszenie' }], ['skrzynka'], ['kalendarz'], ['platnosci'], ['bezpieczenstwo'], ['aktualizacje'], ['rodzina'], ['osoba', { id: 'zosia' }], ['osoba', { id: 'maluch' }], ['portfeleu'], ['szukaj'], ['more']];
     const axeRes = []; const dead = [];
     for (const [n, a] of screens) {
       await nav(p, n, a); await wait(p, 500);

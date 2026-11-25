@@ -125,8 +125,8 @@ const axe = async (p) => { await p.addScriptTag({ content: AXE }); return p.eval
     const male = await p.evaluate(() => [...document.querySelectorAll('#main .me-stack button, #main .me-stack summary')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim().slice(0, 30) + ' ' + Math.round(e.getBoundingClientRect().height)));
     ok('Profil: cele dotyku co najmniej 44 px', male.length === 0, male);
     const v = await axe(p); ok('Profil (największy tekst, kontrast): axe bez naruszeń', v.length === 0, v);
-    for (const tab of ['start', 'docs', 'chat', 'cases', 'more']) { await p.tap('.tabbar [data-tab=' + tab + ']'); await p.waitForTimeout(500); }
-    ok('dolna nawigacja bez zmian (5 zakładek) i działa po zmianach ustawień, bez błędów', (await p.$$eval('.tabbar [data-tab]', (x) => x.map((e) => e.dataset.tab).join())) === 'start,docs,chat,cases,more' && log.bledy.length === 0, log.bledy);
+    for (const tab of ['start', 'docs', 'chat', 'uslugi', 'more']) { await p.tap('.tabbar [data-tab=' + tab + ']'); await p.waitForTimeout(500); }
+    ok('dolna nawigacja bez zmian (5 zakładek) i działa po zmianach ustawień, bez błędów', (await p.$$eval('.tabbar [data-tab]', (x) => x.map((e) => e.dataset.tab).join())) === 'start,docs,chat,uslugi,more' && log.bledy.length === 0, log.bledy);
     await c.close(); }
   { const { c, p } = await nowa(ST, { viewport: { width: 320, height: 568 } }); await p.tap('.tabbar [data-tab=more]'); await p.waitForTimeout(800);
     const r = await p.evaluate(() => ({ bok: document.documentElement.scrollWidth - innerWidth, szer: Math.max(...[...document.querySelectorAll('#main .me-stack *')].map((e) => e.getBoundingClientRect().right)) }));

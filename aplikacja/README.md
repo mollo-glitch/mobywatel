@@ -4,6 +4,19 @@ Klikalny prototyp koncepcyjny. Aplikacja zaczyna od pytania „Co chcesz załatw
 
 > Nazwa mObywatel i wizerunek godła RP są użyte wyłącznie do prezentacji koncepcji na mObywatel Challenge. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. Osoby, dokumenty, pisma i instytucje są fikcyjne. Prototyp nie łączy się z żadnym rejestrem, niczego nie wysyła i nie ma prawdziwego logowania.
 
+## Runda badań UX: usługi, dokumenty, nawigacja (25.11.2026)
+
+Po badaniu oficjalnej aplikacji i wzorców GOV.UK, Estonii i Singpass (dokumenty w `../research/`):
+
+- Pasek zakładek: **Start · Dokumenty · Spinka · Usługi · Więcej**. Zakładka Sprawy zeszła z paska, bo dublowała Start;
+  ekran Sprawy jest pod „Wszystkie” na Starcie i w Więcej.
+- **Usługi:** wyszukiwarka na górze (dawny ekran Szukaj), wersje robocze, „Pisma i płatności”, 10 kreatorów w grupach tematów.
+- **Dokumenty:** przełącznik „Karty / Lista” (zapamiętany w przeglądarce) zamiast karuzeli i listy naraz.
+- **Start:** jedna akcja główna (tylko najważniejsza sprawa), 4 skróty zamiast 6 kafelków.
+- **Więcej:** listy w grupach zamiast siatki kafelków. Cichsze, spójne oznaczenia symulacji.
+- Build `4376d0f0`. Testy: Spinka 2.0 62/62, regresja 40/40, godło 40/40, atrapa Workers AI 12/12, strona 83/83,
+  otwarcie 28/28, ścieżki 12/12, stopka 14/14. Szczegóły: `../research/IMPLEMENTATION_REPORT.md`.
+
 ## Spinka 2.0: centrum spraw obywatelskich (8.11.2026)
 
 Zasada: **jeden problem → jedno miejsce → jasny proces → rozwiązanie**. Audyt i plan: `docs/spinka-2-plan.md`.

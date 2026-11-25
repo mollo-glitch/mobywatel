@@ -19,7 +19,7 @@
         <button type="button" class="tab" data-tab="start"><span class="tab-ic"><!--tab:home--></span><span>Start</span></button>
         <button type="button" class="tab" data-tab="docs"><span class="tab-ic"><!--tab:docs--></span><span>Dokumenty</span></button>
         <button type="button" class="tab tab-main" data-tab="chat"><span class="tab-ic"><!--tab:assistant--></span><span>Spinka</span></button>
-        <button type="button" class="tab" data-tab="cases"><span class="tab-ic"><!--tab:cases--></span><span>Sprawy</span></button>
+        <button type="button" class="tab" data-tab="uslugi"><span class="tab-ic"><!--tab:cases--></span><span>Usługi</span></button>
         <button type="button" class="tab" data-tab="more"><span class="tab-ic"><!--tab:grid--></span><span>Więcej</span></button>
       </nav>
 
@@ -197,8 +197,9 @@
         <li><button type="button" data-run="oc"><b>Kończy mi się OC</b><span>Co się stanie, jeśli nic nie zrobisz, i jak zmienić ubezpieczyciela.</span></button></li>
         <li><button type="button" data-run="dane"><b>Kto ma dostęp do moich danych</b><span>Kto, po co i kiedy pobierał dane. Cofnięcie dostępu.</span></button></li>
         <li><button type="button" data-run="nowyDowod" data-preset='{"resume":true}'><b>Dokończ rozpoczętą sprawę</b><span>Wniosek o nowy dowód: wracasz tam, gdzie przerwałeś.</span></button></li>
-        <li><button type="button" data-act="cases" data-which="todo"><b>Koperty „Do załatwienia”</b><span>Nowa sprawa to zamknięta koperta. Po otwarciu: czego dotyczy, do kiedy, dlaczego to ważne i co zrobić.</span></button></li>
-        <li><button type="button" data-tab="docs"><b>Dokumenty na okręgu</b><span>Przeciągnij, użyj kółka myszy albo strzałek. Pod karuzelą jest zwykła lista.</span></button></li>
+        <li><button type="button" data-tab="uslugi"><b>Usługi i wyszukiwarka</b><span>Wpisz „paszport” albo „dziecko”: wyniki pojawiają się od razu, sprawy są pogrupowane według tematu.</span></button></li>
+        <li><button type="button" data-act="cases" data-which="todo"><b>Koperty w „Sprawach”</b><span>Nowa sprawa to zamknięta koperta. Po otwarciu: czego dotyczy, do kiedy, dlaczego to ważne i co zrobić.</span></button></li>
+        <li><button type="button" data-tab="docs"><b>Dokumenty: karty albo lista</b><span>Karty przesuwasz palcem, kółkiem myszy albo strzałkami. Lista pokazuje wszystkie dokumenty naraz.</span></button></li>
         <li><button type="button" data-act="replay-splash"><b>Ekran startowy mObywatela</b><span>Animacja znaku z godłem i wybór osoby demonstracyjnej. Odtwarza się przy każdym wejściu.</span></button></li>
       </ul>
 
@@ -207,7 +208,7 @@
         <li><b>Ty decydujesz.</b> <!--marka:imie--> pokazuje opcje i ich różnice, podpowiada, ale nie wybiera za Ciebie.</li>
         <li><b>Przed każdą ważną czynnością podsumowanie:</b> co się stanie, czego <!--marka:imie--> nie zrobi i czy da się to cofnąć. Kroki nieodwracalne wymagają zaznaczenia „Rozumiem”.</li>
         <li><b>Uczciwy koniec.</b> Prototyp nigdy nie udaje, że coś wysłał. Mówi, co zrobiłaby prawdziwa aplikacja i co musisz załatwić sam.</li>
-        <li><b>Jedno miejsce na sprawy.</b> Pisma i terminy są w „Do załatwienia”, Twoje rozpoczęte sprawy w „W toku”. Żadna sprawa nie pojawia się dwa razy.</li>
+        <li><b>Najpierw to, co ważne.</b> Start układa pisma, terminy i płatności według skutków i terminu. Każda sprawa mówi, co dalej.</li>
         <li><b>Bez gestów też się da.</b> Przyciski, klawiatura, lista dokumentów, większy tekst i ograniczenie animacji.</li>
       </ul>
       <p class="guide-fine">Nazwa mObywatel i wizerunek godła RP są użyte wyłącznie do prezentacji koncepcji na mObywatel Challenge. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. Osoby, dokumenty, pisma i instytucje są fikcyjne. Prototyp nie łączy się z żadnym rejestrem. Data w prototypie jest stała na czas pokazu: <span id="demo-date"></span>; wszystkie terminy liczą się od niej.</p>
