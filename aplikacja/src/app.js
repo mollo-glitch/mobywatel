@@ -206,7 +206,7 @@
       : '<span class="env-body" aria-hidden="true"><span class="env-ic">' + ic(t.icon, 24) + '</span><span class="env-txt"><span class="env-from">' + esc(t.kind + ' · ' + t.from) + '</span><span class="env-title">' + esc(t.title) + '</span></span></span>';
     return '<li' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + (arrive ? ' style="--i:' + i + '"' : '') + '><button type="button" class="env' + (lead ? ' env-lead' : '') + '" data-act="open-env" data-id="' + t.id + '" aria-label="' + esc(label) + '">' +
       '<svg class="env-flap" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0 L50 36 L100 0 Z"/></svg>' +
-      '<span class="env-seal" aria-hidden="true">' + A.godlo() + '</span>' +
+      '<span class="env-seal" aria-hidden="true">' + ic('paperclip', 18) + '</span>' +
       (t.due && !lead ? '<span class="env-stamp tone-' + tone + '" aria-hidden="true"><span class="env-stamp-k">do</span><span class="env-stamp-d">' + T.fmtDM(t.due) + '</span><span class="env-stamp-n">za ' + T.dni(n) + '</span></span>' : '') +
       '<span class="env-new" aria-hidden="true">Nowa</span>' +
       body +
@@ -934,9 +934,9 @@
     // Na Starcie kompaktowy nagłówek: znak, powitanie i profil. Na pozostałych ekranach sam znak.
     tb.innerHTML =
       (home
-        ? '<span class="brand hello"><span class="brand-mark" aria-hidden="true">' + A.godlo() + '</span><span class="hello-txt"><span class="hello-k">Dzień dobry,</span><span class="hello-name">' + esc(A.person.vocative) + '</span></span></span>'
+        ? '<span class="brand hello"><span class="brand-mark" aria-hidden="true">' + A.brandMark() + '</span><span class="hello-txt"><span class="hello-k">Dzień dobry,</span><span class="hello-name">' + esc(A.person.vocative) + '</span></span></span>'
         : root
-        ? '<span class="brand"><span class="brand-mark" aria-hidden="true">' + A.godlo() + '</span><span class="brand-name">mObywatel</span><span class="brand-pill">prototyp</span></span>'
+        ? '<span class="brand"><span class="brand-mark" aria-hidden="true">' + A.brandMark() + '</span><span class="brand-name">' + esc(A.marka.imie) + '</span><span class="brand-pill">prototyp</span></span>'
         : '<button type="button" class="back-btn" data-act="back">' + ic('back', 24) + '<span>Wróć</span></button>') +
       '<span class="tb-gap"></span>' +
       '<button type="button" class="tb-btn" id="aa-btn" data-act="big-text" aria-pressed="' + (settings.bigText ? 'true' : 'false') + '" aria-label="Większy tekst"><span class="aa" aria-hidden="true">A<small>A</small></span></button>' +
@@ -1531,7 +1531,7 @@
           '<button type="button" data-act="me-jump" data-to="me-d"><span class="me-index-n" aria-hidden="true">2</span>Twoje dane</button>' +
           '<button type="button" data-act="me-jump" data-to="me-w"><span class="me-index-n" aria-hidden="true">3</span>Wygoda i dostępność</button>' +
         '</nav>' +
-        part('me-o', '1', 'O prototypie', 'Spinka to asystent spraw w <b>nieoficjalnej koncepcji</b> aplikacji mObywatel, przygotowanej na konkurs mObywatel Challenge. To nie jest aplikacja ani usługa administracji publicznej.',
+        part('me-o', '1', 'O prototypie', esc(A.marka.imie) + ' to <b>nieoficjalna koncepcja</b> asystenta spraw, przygotowana na konkurs mObywatel Challenge. To nie jest aplikacja ani usługa administracji publicznej.',
           '<div class="me-two">' +
             '<div class="me-can"><h3>Co robi</h3><ul class="me-list">' +
               li('check', 'Tłumaczy pisma i terminy z tej demonstracji prostym językiem.') +
@@ -1792,7 +1792,7 @@
 
   /* ---------- ukrywanie aplikacji pod warstwą (ekran startowy, okno koperty) ---------- */
 
-  let gate = null; // 'splash' | 'entry' | 'login' | null
+  let gate = null; // 'entry' | 'login' | null
   // modal: okno nad aplikacją (okno sprawy). Wtedy wyłączony jest też przewodnik obok telefonu, żeby Tab i czytnik
   // zostały w oknie. Ekrany wejścia go nie wyłączają: przewodnik działa także przed wyborem osoby.
   function setInert(on, modal) {
@@ -2051,284 +2051,18 @@
     return { openTodo, openCase, close, go, more, skip, isOpen: () => !wrap().hidden, isAnimating: () => running.length > 0 };
   })();
 
-  /* ---------- ekran startowy mObywatela i wybór osoby demonstracyjnej ---------- */
+  /* ---------- wejście: logowanie do prototypu i wybór osoby demonstracyjnej ----------
+   * Bez ekranu startowego z godłem (runda porządkowa): po wczytaniu od razu logowanie albo, gdy osoba jest już
+   * wybrana w tej karcie przeglądarki, aplikacja. */
 
   const SESSION = 'eob-sesja';
   const sess = () => { try { return JSON.parse(sessionStorage.getItem(SESSION) || '{}'); } catch (e) { return {}; } };
   const setSess = (o) => { try { sessionStorage.setItem(SESSION, JSON.stringify(Object.assign(sess(), o))); } catch (e) { /* bez pamięci sesji */ } };
   const clearSess = () => { try { sessionStorage.removeItem(SESSION); } catch (e) { /* ignorujemy */ } };
 
-  // Animacja rusza dopiero, gdy ekran jest naprawdę widoczny (np. panel z aplikacją jest otwarty).
-  function whenVisible(el) {
-    return new Promise((resolve) => {
-      let inView = !('IntersectionObserver' in window);
-      let io = null;
-      const ok = () => document.visibilityState !== 'hidden' && inView;
-      const done = () => { document.removeEventListener('visibilitychange', check); if (io) io.disconnect(); resolve(); };
-      const check = () => { if (ok()) done(); };
-      document.addEventListener('visibilitychange', check);
-      if (io === null && 'IntersectionObserver' in window) {
-        io = new IntersectionObserver((es) => { inView = es.some((e) => e.isIntersecting && e.intersectionRatio >= 0.3); check(); }, { threshold: [0, 0.3, 0.6, 1] });
-        io.observe(el);
-      } else check();
-    });
-  }
 
-  /*
-   * Sekwencja: 1) cały ekran czerwony, 2) orzeł wznosi się z dołu, niosąc koronę wysoko nad głową, i zatrzymuje na środku,
-   * 3) gdy orzeł stanie, korona spada mu na głowę i osiada, 4) czerwień kurczy się do kwadratowej ikony na białym tle,
-   * 5) ikona przesuwa się w lewo, a po prawej odsłania się napis „mObywatel”, 6) gotowy znak chwilę stoi,
-   * 7) znak i napis „osiadają” w nagłówku następnego ekranu, dokładnie tam, gdzie logo stoi w aplikacji, a białe tło znika.
-   * Krok 7 zastępuje dawne wygaszanie (krótsza chwila w kroku 6), więc całość nie jest dłuższa.
-   */
-  const Splash = (() => {
-    let anims = [];
-    let fast = false;
-    let token = 0;
-
-    const play = (el, frames, opts) => {
-      const a = el.animate(frames, Object.assign({ fill: 'both' }, opts, fast ? { duration: 1, delay: 0 } : {}));
-      anims.push(a);
-      return a.finished.catch(() => {});
-    };
-    const wait = (ms) => play(document.getElementById('sp-red'), [{ opacity: 1 }, { opacity: 1 }], { duration: ms, fill: 'none' });
-
-    function geometry(sp, name) {
-      const W = sp.clientWidth;
-      const H = sp.clientHeight;
-      const cx = W / 2;
-      const cy = Math.round(H * 0.45);
-      const E = Math.round(Math.min(W * 0.86, H * 0.5, 340)); // duży znak na środku ekranu
-      const I = 88;                                             // końcowa ikona aplikacji
-      const gap = 16;
-      const tw = name.getBoundingClientRect().width;
-      const d = (gap + tw) / 2;                                 // o ile ikona przesuwa się w lewo
-      return { W, H, cx, cy, E, I, R: 22, gap, tw, d };
-    }
-    const inset = (g, x) => 'inset(' + (g.cy - g.I / 2) + 'px ' + (g.W - x - g.I / 2) + 'px ' + (g.H - g.cy - g.I / 2) + 'px ' + (x - g.I / 2) + 'px round ' + g.R + 'px)';
-
-    function place(g, emblem, name) {
-      emblem.style.width = g.E + 'px';
-      emblem.style.height = g.E + 'px';
-      emblem.style.left = (g.cx - g.E / 2) + 'px';
-      emblem.style.top = (g.cy - g.E / 2) + 'px';
-      name.style.left = (g.cx - g.d + g.I / 2 + g.gap) + 'px';
-      name.style.top = (g.cy - name.offsetHeight / 2) + 'px';
-    }
-
-    function finalState(g, red, emblem, layers, name) {
-      red.style.clipPath = inset(g, g.cx - g.d);
-      emblem.style.transform = 'translateX(' + (-g.d) + 'px) scale(' + (g.I / g.E) + ')';
-      layers[0].style.opacity = '0';
-      layers[1].style.opacity = '0';
-      layers[2].style.opacity = '1';
-      name.style.clipPath = 'inset(0 0 0 0)';
-      name.style.opacity = '1';
-    }
-
-    // Czerwony kwadrat jako tło samego znaku (ten sam kształt co clip-path tła), a godło przycięte do tego kwadratu.
-    // Od tej chwili ramka i orzeł poruszają się jednym transformem, więc nie mogą się rozjechać.
-    function asIcon(g, red, emblem) {
-      emblem.style.background = getComputedStyle(red).backgroundColor;
-      emblem.style.borderRadius = (100 * g.R / g.I) + '%';
-      emblem.style.overflow = 'hidden';
-      red.style.visibility = 'hidden';
-    }
-
-    function reset(red, emblem, layers, name) {
-      anims.forEach((a) => a.cancel());
-      anims = [];
-      red.style.clipPath = '';
-      red.style.visibility = '';
-      emblem.style.transform = '';
-      emblem.style.background = '';
-      emblem.style.borderRadius = '';
-      emblem.style.overflow = '';
-      layers.forEach((l) => { l.style.opacity = ''; l.style.transform = ''; l.style.transformOrigin = ''; });
-      name.style.clipPath = '';
-      name.style.opacity = '';
-    }
-
-    async function fontsReady(sp) {
-      if (!document.fonts || document.fonts.status === 'loaded') return;
-      const load = document.getElementById('sp-load');
-      const t = setTimeout(() => { load.hidden = false; }, 250); // komunikat tylko gdy naprawdę czekamy
-      await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
-      clearTimeout(t);
-      load.hidden = true;
-    }
-
-    async function run(next) {
-      const my = ++token;
-      gate = 'splash';
-      setInert(true);
-      fast = false;
-      const sp = document.getElementById('splash');
-      const red = document.getElementById('sp-red');
-      const emblem = document.getElementById('sp-emblem');
-      const layers = Array.from(emblem.querySelectorAll('svg')); // [orzeł bez korony, korona, całe godło]
-      const name = document.getElementById('sp-name');
-      $('#login').hidden = true;
-      sp.hidden = false;
-      sp.style.opacity = '';
-      sp.classList.add('js-run');
-      reset(red, emblem, layers, name);
-      A.announce('mObywatel. Prototyp demonstracyjny. Uruchamianie.');
-
-      await whenVisible(sp);
-      if (my !== token) return;
-      let g = geometry(sp, name);
-      place(g, emblem, name);
-      const rm = A.reducedMotion();
-
-      if (rm) {
-        // Bez ruchu: od razu gotowy znak z nazwą, krótka chwila na odczyt.
-        await fontsReady(sp);
-        g = geometry(sp, name);
-        place(g, emblem, name);
-        finalState(g, red, emblem, layers, name);
-        await wait(900);
-      } else {
-        // 2) orzeł wznosi się z dołu ekranu razem z koroną i zatrzymuje na środku. Ruch dostaje cały element znaku,
-        // więc orzeł i korona mają w każdej klatce to samo przesunięcie (także przy wolnym renderowaniu).
-        // Dawniej korona spadała osobno z góry ekranu (ok. 550 px lotu), co wyglądało, jakby odpadła od orła.
-        const rise = g.H - (g.cy - g.E / 2);
-        layers[0].style.opacity = '1';
-        layers[1].style.opacity = '1';
-        const p1 = play(emblem, [{ transform: 'translateY(' + rise + 'px)' }, { transform: 'translateY(0)' }], { duration: 700, delay: 120, easing: 'cubic-bezier(.16,.84,.3,1)' });
-        // 3) korona spada na głowę dopiero, gdy orzeł stanie (runda 34): przez cały lot orzeł niesie ją ok. 16% wysokości
-        // znaku nad głową (prawie 2 wysokości korony, przechyloną o 4°). Orzeł staje po 0,82 s; 40 ms później korona
-        // zaczyna spadać z przyspieszeniem, dotyka głowy po ok. 0,3 s, odbija się o ok. 2% wysokości znaku i osiada na tym
-        // samym miejscu nieruchomo (całość do ok. 1,4 s). Bez zgniatania i bez wchodzenia w głowę: tylko przesunięcie
-        // i lekki obrót. Runda 32: opad zaczynał się już w czasie hamowania orła; runda 30: opad był mały (4%).
-        // Ruch jest liczony względem orła (ten sam element znaku), więc korona nie odrywa się od niego w poziomie, nie
-        // wychodzi poza kadr i nie znika. Punkt obrotu: środek podstawy korony.
-        const crown = layers[1].querySelector('use');
-        const cb = crown ? crown.getBoundingClientRect() : null;
-        const lb = layers[1].getBoundingClientRect();
-        if (cb && cb.width) layers[1].style.transformOrigin = (cb.left + cb.width / 2 - lb.left) + 'px ' + (cb.bottom - lb.top) + 'px';
-        const hover = Math.round(g.E * 0.16);
-        const hop = Math.max(2, Math.round(g.E * 0.022));
-        const p2 = play(layers[1], [
-          { transform: 'translateY(' + (-hover) + 'px) rotate(-4deg)', easing: 'cubic-bezier(.55,0,.85,.4)' },
-          { transform: 'translateY(0) rotate(0deg)', offset: 0.55, easing: 'cubic-bezier(.2,.6,.4,1)' },
-          { transform: 'translateY(' + (-hop) + 'px) rotate(-.6deg)', offset: 0.76, easing: 'cubic-bezier(.6,0,.85,.45)' },
-          { transform: 'translateY(0) rotate(0deg)' }
-        ], { duration: 560, delay: 860 });
-        await Promise.all([p1, p2]);
-        if (my !== token) return;
-        // chwila na złożony znak przed zmianą w ikonę (krótsza niż dawniej, bo osiadanie korony samo daje pauzę)
-        if (!fast) await wait(60);
-        if (my !== token) return;
-        // złożony znak: podmieniamy warstwy na całe godło (ten sam kształt, oryginalna kolejność)
-        layers[2].style.opacity = '1';
-        layers[0].style.opacity = '0';
-        layers[1].style.opacity = '0';
-        // 4) czerwony ekran kurczy się do kwadratowej ikony, tło poza nią jest białe
-        await Promise.all([
-          play(red, [{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: inset(g, g.cx) }], { duration: 500, delay: 40, easing: 'cubic-bezier(.65,0,.35,1)' }),
-          play(emblem, [{ transform: 'scale(1)' }, { transform: 'scale(' + (g.I / g.E) + ')' }], { duration: 500, delay: 40, easing: 'cubic-bezier(.65,0,.35,1)' })
-        ]);
-        if (my !== token) return;
-        // Napis potrzebuje czcionki; jeśli jeszcze się ładuje, mówimy o tym zamiast udawać postęp.
-        if (!fast) await fontsReady(sp);
-        g = geometry(sp, name);
-        place(g, emblem, name);
-        // 5) ikona przesuwa się w lewo, po prawej odsłania się nazwa. Czerwony kwadrat jedzie razem z godłem jako tło
-        // tego samego elementu: osobne animacje (clip-path tła i transform godła) potrafiły się na chwilę rozjechać
-        // i orzeł wystawał poza czerwoną ramkę.
-        asIcon(g, red, emblem);
-        await Promise.all([
-          play(emblem, [{ transform: 'translateX(0px) scale(' + (g.I / g.E) + ')' }, { transform: 'translateX(' + (-g.d) + 'px) scale(' + (g.I / g.E) + ')' }], { duration: 440, easing: 'cubic-bezier(.65,0,.35,1)' }),
-          play(name, [{ clipPath: 'inset(0 100% 0 0)', opacity: 0.4, transform: 'translateX(-10px)' }, { clipPath: 'inset(0 0% 0 0)', opacity: 1, transform: 'none' }], { duration: 380, delay: 250, easing: 'cubic-bezier(.2,.8,.2,1)' })
-        ]);
-        if (my !== token) return;
-        finalState(g, red, emblem, layers, name);
-        anims.forEach((a) => a.cancel());
-        anims = [];
-        // 6) gotowy znak z nazwą zostaje chwilę czytelny
-        if (!fast) await wait(380);
-      }
-      if (my !== token) return;
-      // Najpierw przygotowujemy następny ekran pod spodem, potem znak osiada w jego nagłówku (bez mignięcia innego widoku).
-      gate = null;
-      (next || showLogin)();
-      if (!rm && !fast) await settle(sp, red, emblem, name, g);
-      if (my !== token) return;
-      sp.hidden = true;
-      anims.forEach((a) => a.cancel());
-      anims = [];
-      sp.getAnimations().forEach((a) => a.cancel());
-    }
-
-    // 7) Znak leci do logo w nagłówku (wejście, wybór osoby albo Start), napis do nazwy obok; tło splasha znika w tym samym czasie.
-    async function settle(sp, red, emblem, name, g) {
-      const host = [document.querySelector('.gate:not([hidden]) .gate-top .brand'), document.querySelector('#topbar .brand')]
-        .find((el) => el && el.querySelector('.brand-mark') && el.getBoundingClientRect().width);
-      const D = 360;
-      const E = 'cubic-bezier(.45,0,.2,1)';
-      const chrome = Array.from(sp.querySelectorAll('.sp-proto, .sp-skip'));
-      if (!host) {
-        await play(sp, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
-        return;
-      }
-      const mark = host.querySelector('.brand-mark');
-      const word = host.querySelector('.brand-name');
-      const sr = sp.getBoundingClientRect();
-      const m = mark.getBoundingClientRect();
-      const tx = m.left - sr.left + m.width / 2;
-      const ty = m.top - sr.top + m.height / 2;
-      // Czerwony kwadrat leci razem z godłem jako tło tego samego elementu (sam transform), żeby warstwy się nie rozjechały.
-      asIcon(g, red, emblem);
-      // Treść pod spodem pojawia się dopiero za przelatującym znakiem: dolne części od połowy lotu, górna (tuż pod
-      // nagłówkiem) na samym końcu. Dzięki temu napis nie przelatuje nad innym tekstem.
-      const gateEl = host.closest('.gate');
-      const parts = gateEl
-        ? Array.from(gateEl.querySelectorAll('.login-in > *')).map((el, i) => [el, i === 0 ? 0.8 : 0.5]).concat([[gateEl.querySelector('.entry-cta'), 0.5]])
-        : [[document.getElementById('main'), 0.75], [document.querySelector('.tabbar'), 0.5]];
-      const content = parts.filter((p) => p[0]);
-      host.classList.add('settling');
-      const steps = [
-        play(emblem, [{ transform: 'translateX(' + (-g.d) + 'px) scale(' + (g.I / g.E) + ')' }, { transform: 'translate(' + (tx - g.cx) + 'px,' + (ty - g.cy) + 'px) scale(' + (m.width / g.E) + ')' }], { duration: D, easing: E }),
-        play(sp, [{ backgroundColor: '#FFFFFF' }, { backgroundColor: 'rgba(255,255,255,0)' }], { duration: D, easing: 'ease-out' })
-      ].concat(chrome.map((el) => play(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 })))
-        .concat(content.map(([el, from]) => play(el, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 0, transform: 'translateY(8px)', offset: from }, { opacity: 1, transform: 'none' }], { duration: D, easing: 'ease-out' })));
-      if (word) {
-        const n = name.getBoundingClientRect();
-        const w = word.getBoundingClientRect();
-        const k = parseFloat(getComputedStyle(word).fontSize) / parseFloat(getComputedStyle(name).fontSize);
-        name.style.transformOrigin = '0 50%';
-        steps.push(play(name, [
-          { transform: 'none', color: getComputedStyle(name).color },
-          { transform: 'translate(' + (w.left - n.left) + 'px,' + ((w.top + w.height / 2) - (n.top + n.height / 2)) + 'px) scale(' + k + ')', color: getComputedStyle(word).color }
-        ], { duration: D, easing: E }));
-      } else steps.push(play(name, [{ opacity: 1 }, { opacity: 0 }], { duration: 160 }));
-      await Promise.all(steps);
-      host.classList.remove('settling');
-      name.style.transformOrigin = '';
-    }
-
-    function skip() {
-      if (gate !== 'splash') return;
-      fast = true;
-      anims.forEach((a) => { try { a.finish(); } catch (e) { /* ignore */ } });
-    }
-
-    // Wejście do aplikacji z pominięciem reszty animacji (np. z przewodnika obok telefonu).
-    function cancel() {
-      token++;
-      anims.forEach((a) => a.cancel());
-      anims = [];
-      const sp = document.getElementById('splash');
-      sp.getAnimations().forEach((a) => a.cancel());
-      sp.hidden = true;
-    }
-
-    return { run, skip, cancel };
-  })();
-
-  // Po animacji: ekran wejścia (potem wybór osoby) albo, gdy osoba jest już wybrana w tej karcie, od razu aplikacja.
-  function afterSplash(deepRun) {
+  // Po wczytaniu: logowanie (albo wybór osoby) albo, gdy osoba jest już wybrana w tej karcie, od razu aplikacja.
+  function afterBoot(deepRun) {
     if (deepRun) { enterApp({ instant: true, render: false }); deepRun(); return; }
     if (sess().profile) { enterApp({ instant: true }); return; }
     showEntry();
@@ -2337,25 +2071,26 @@
   // Ekrany wejścia i wyboru osoby zaczynają się pod paskiem „Prototyp · dane fikcyjne”, żeby oznaczenie było widoczne.
   const underProtoBar = (el) => { el.style.top = $('.proto-bar').offsetHeight + 'px'; };
 
-  // Demonstracyjne wejście: opis prawdziwego logowania i droga do demonstracji bez wpisywania danych.
-  // Logowanie do prototypu zajmuje cały ekran (poza ramką telefonu), więc cała scena pod nim jest wyłączona (inert).
-  // Formularz, symulacja sprawdzenia i przejście do aplikacji są w logowanie.js.
+  // Logowanie do prototypu: ekran w telefonie, pod paskiem „Prototyp”. Na komputerze przewodnik obok pokazuje w tym
+  // czasie opis koncepcji (klasa at-gate), więc scena się nie zmienia. Formularz i przejście są w logowanie.js.
   function showEntry() {
     gate = 'entry';
     setInert(true);
     const en = $('#entry');
     en.hidden = false;
-    $('.stage').setAttribute('inert', '');
+    underProtoBar(en);
+    document.body.classList.add('at-gate');
     if (A.signin) A.signin.show(en);
     setTimeout(() => { const h = $('#entry-h'); if (h && gate === 'entry') h.focus({ preventScroll: true }); }, 30);
   }
-  const hideEntry = () => { $('#entry').hidden = true; $('.stage').removeAttribute('inert'); if (A.signin) A.signin.reset(); };
+  const hideEntry = () => { $('#entry').hidden = true; if (A.signin) A.signin.reset(); };
   A.gate = { enter: (o) => enterApp(o), showEntry: () => showEntry(), hideEntry: () => hideEntry(), is: () => gate };
 
   function showLogin() {
     gate = 'login';
     setInert(true);
     hideEntry();
+    document.body.classList.add('at-gate');
     const l = $('#login');
     l.hidden = false;
     underProtoBar(l);
@@ -2370,9 +2105,13 @@
     setSess({ splash: 1, profile: 'tomasz' });
     const fromLogin = gate === 'login';
     if (fromLogin && !opts.instant) A.justEntered = true; // pierwszy Start po wejściu: kaskada treści (centrum.js)
-    if (gate === 'splash') Splash.cancel();
     gate = null;
     if (!opts.keepEntry) hideEntry();
+    // Przewodnik obok telefonu wraca z opisu koncepcji do scenariuszy (krótkie przenikanie, bez ruchu układu).
+    if (document.body.classList.contains('at-gate')) {
+      document.body.classList.remove('at-gate');
+      if (A.ui && !opts.instant) A.ui.animate(document.getElementById('guide-content'), [{ opacity: 0 }, { opacity: 1 }], 240);
+    }
     const l = $('#login');
     if (!l.hidden && fromLogin && !A.reducedMotion() && !opts.instant) {
       l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).finished.then(() => { l.hidden = true; }, () => { l.hidden = true; });
@@ -2391,10 +2130,9 @@
   document.addEventListener('touchstart', () => {}, { passive: true });
 
   document.addEventListener('click', (e) => {
-    if (gate === 'splash' && e.target.closest('#splash')) { Splash.skip(); return; }
     if (Env.isOpen() && Env.isAnimating() && e.target.closest('#envd')) { Env.skip(); return; }
     // Przewodnik obok telefonu działa także przed wyborem osoby: od razu wchodzimy do aplikacji.
-    if (gate && e.target.closest('.guide') && !e.target.closest('[data-act="replay-splash"]')) enterApp({ instant: true, render: false });
+    if (gate && e.target.closest('.guide') && !e.target.closest('.guide-entry')) enterApp({ instant: true, render: false });
     const t = e.target.closest('button, a');
     if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true' && !t.dataset.q) {
       if (t && t.dataset.setting === 'reduceMotion' && mq.matches) A.toast('Ograniczenie animacji jest włączone w ustawieniach Twojego telefonu.');
@@ -2462,7 +2200,6 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (gate === 'splash' && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); Splash.skip(); return; }
     if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target.matches && e.target.matches('[data-ask] input')) {
       e.preventDefault();
       sendAsk(e.target.closest('[data-ask]'));
@@ -2521,7 +2258,7 @@
     seenEnv.clear();
     clearSess();
     A.nav('start');
-    Splash.run(() => afterSplash(null));
+    afterBoot(null);
   }
 
   /*
@@ -2636,9 +2373,7 @@
         break;
       case 'confirm-yes': Confirm.answer(true); break;
       case 'confirm-no': Confirm.answer(false); break;
-      case 'replay-splash': Splash.run(() => afterSplash(null)); break;
       case 'entry-demo': showLogin(); break;
-      case 'skip-splash': Splash.skip(); break;
       case 'enter': enterApp(); break;
       case 'switch-profile': showLogin(); break;
       case 'cases': A.nav('cases', { seg: t.dataset.which === 'progress' ? 'progress' : 'todo' }); break;
@@ -2698,7 +2433,7 @@
     if (deep[hash]) deepRun = () => A.chat.start(deep[hash], hash === 'dowod' ? { resume: true } : {});
     else if (hash === 'dokumenty') deepRun = () => A.nav('docs');
     else if (A.ext && A.ext.deep[hash]) deepRun = () => A.ext.deep[hash]();
-    Splash.run(() => afterSplash(deepRun));
+    afterBoot(deepRun);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -61,7 +61,7 @@
       '<span class="s2-ev-date" aria-hidden="true"><b>' + e.date.getDate() + '</b><span>' + esc(T.fmtShort(e.date).split(' ')[1].slice(0, 3)) + '</span></span>' +
       '<span class="s2-ev-main"><span class="s2-ev-t">' + esc(e.title) + '</span>' +
         '<span class="s2-ev-m">' + ic(cat.icon, 16) + '<span>' + esc(cat.label) + '</span><span class="s2-dot" aria-hidden="true">·</span><span>' + esc(U.dueText(e.date)) + '</span></span></span>' +
-      U.pill(e.done ? 'Załatwione' : k.l, e.done ? 'ok' : k.tone) + '</button></li>';
+      (e.done ? U.pill('Załatwione', 'ok') : e.kind !== 'termin' ? U.pill(k.l, k.tone) : '') + '</button></li>';
   }
 
   A.ext.screens.kalendarz = (p) => {

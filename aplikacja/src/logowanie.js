@@ -7,8 +7,8 @@
  *
  * Stany: puste → błędy pól (po „Zaloguj się”, potem na bieżąco przy poprawianiu) → sprawdzanie (przycisk z kółkiem,
  * pola tylko do odczytu) → błąd konta (ogólny komunikat, hasło wyczyszczone) albo sukces (ptaszek, przejście do Startu).
- * Ruch: wejście ekranu z krótkim, kaskadowym pojawieniem treści i jednorazowym rysowaniem rozety (druk zabezpieczający),
- * przejście po sukcesie: na komputerze panel „wlatuje” w ramkę telefonu. Przy ograniczonym ruchu wszystko od razu.
+ * Ruch: wejście ekranu z krótkim, kaskadowym pojawieniem treści; rozeta (druk zabezpieczający) jest nieruchoma;
+ * po sukcesie ekran logowania znika przenikaniem, a pod nim jest już Start. Przy ograniczonym ruchu wszystko od razu.
  */
 (function (A) {
   'use strict';
@@ -138,36 +138,15 @@
     leave();
   }
 
-  // Przejście po zalogowaniu: aplikacja rysuje się pod spodem, a ekran logowania schodzi. Na komputerze panel
-  // zmniejsza się do miejsca ramki telefonu (jedno ciągłe przejście, ok. 0,55 s); na telefonie zjeżdża i znika.
+  // Przejście po zalogowaniu: zmienia się tylko zawartość telefonu. Start rysuje się pod spodem (z krótką kaskadą),
+  // a ekran logowania znika przenikaniem (220 ms, wyjście szybsze niż wejście). Bez skalowania i bez ruchu sceny.
   function leave() {
     A.justEntered = true;
     A.gate.enter({ keepEntry: true });
-    const card = $('.si-card', en);
-    const art = $('.si-art', en);
-    const dev = $('.device');
     const done = () => { setBusy(false); A.gate.hideEntry(); en.style.opacity = ''; };
     if (rm()) { done(); return; }
-    const wide = innerWidth >= 980 && dev && dev.getBoundingClientRect().width > 0;
-    let list;
-    if (wide) {
-      const c = card.getBoundingClientRect();
-      const d = dev.getBoundingClientRect();
-      const sx = d.width / c.width;
-      const sy = d.height / c.height;
-      card.style.transformOrigin = '0 0';
-      list = [
-        card.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.55 }, { transform: 'translate(' + (d.left - c.left) + 'px,' + (d.top - c.top) + 'px) scale(' + sx + ',' + sy + ')', opacity: 0 }], { duration: 560, easing: E, fill: 'forwards' }),
-        art.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-32px)' }], { duration: 380, easing: E, fill: 'forwards' }),
-        en.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 340, fill: 'forwards' })
-      ];
-    } else {
-      list = [
-        card.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(24px)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }),
-        en.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 80, fill: 'forwards' })
-      ];
-    }
-    Promise.all(list.map((a) => a.finished)).then(() => { done(); list.forEach((a) => a.cancel()); card.style.transformOrigin = ''; }, done);
+    const a = en.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    a.finished.then(() => { done(); a.cancel(); }, done);
   }
 
   /* ---------- akcje ---------- */
@@ -203,7 +182,7 @@
     if (built) return;
     built = true;
     const mark = $('.si-mark', en);
-    if (mark && A.znak) mark.innerHTML = A.znak(40, 'slucha', false, 'assistant', 24);
+    if (mark && A.brandMark) mark.innerHTML = A.brandMark(34);
     rosette($('.si-rosette', en));
     const { form, email, pass } = f();
     form.addEventListener('submit', submit);
@@ -251,15 +230,13 @@
     reset();
     en.scrollTop = 0;
     if (rm()) return;
-    // Wejście: treść pojawia się kaskadowo (40–60 ms odstępu, 380 ms), rozeta rysuje się raz i zostaje nieruchoma.
-    const seq = ['.si-brand', '#entry-h', '.si-lead', '.si-thread .si-step', '.si-facts li', '.si-card > *'];
+    // Wejście: znak, nagłówek i formularz pojawiają się po kolei (380 ms, odstęp 45 ms). Rozeta jest nieruchoma.
     let i = 0;
-    seq.forEach((sel) => en.querySelectorAll(sel).forEach((n) => {
+    ['.si-brand', '#entry-h', '.si-panel > *'].forEach((sel) => en.querySelectorAll(sel).forEach((n) => {
       if (!n.getClientRects().length) return;
-      anim(n, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 80 + i * 45 });
+      anim(n, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 60 + Math.min(i, 8) * 45 });
       i++;
     }));
-    en.querySelectorAll('.si-rosette path').forEach((p, k) => anim(p, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1600, delay: 60 + k * 50, easing: 'cubic-bezier(.3,.6,.2,1)' }));
   }
 
   A.signin = { show, reset, demo: DEMO };

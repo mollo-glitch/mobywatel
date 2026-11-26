@@ -98,11 +98,11 @@
   };
 
   /*
-   * Godło RP jako znak aplikacji. Kształty pochodzą z pliku src/assets/godlo-zrodlo.svg;
-   * build.mjs wstawia je raz do strony jako symbole: 'godlo' (całość), 'godlo-orzel' i 'godlo-korona'.
+   * Znak marki w nagłówku i na wejściu: kartka ze spinką (ten sam rysunek co asystent), bez odznaki stanu i bez ruchu.
+   * Godło RP nie jest używane w aplikacji (runda porządkowa: Spinka jest jedyną marką produktu).
    */
-  A.godlo = function (symbol, cls) {
-    return '<svg class="godlo' + (cls ? ' ' + cls : '') + '" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#' + (symbol || 'godlo') + '"/></svg>';
+  A.brandMark = function (size) {
+    return A.marka && A.marka.postac === false ? A.icon('assistant', 24) : A.postac(size || 30, 'slucha', false).replace('class="postac', 'class="postac postac-marka');
   };
 
   // Zegar z osobną wskazówką minutową (.due-hand), żeby mogła wykonać jeden ruch po dotknięciu terminu.

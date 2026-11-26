@@ -26,7 +26,8 @@ async function open(b, o) {
 const nav = (p, name, params) => p.evaluate(([n, a]) => window.APP.nav(n, a || {}), [name, params || null]);
 const scr = (p) => p.evaluate(() => { const v = document.querySelector('#main > .screen'); return v ? v.className.replace('screen ', '') : null; });
 const text = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
-const axe = async (p) => { await p.addScriptTag({ content: AXE }); return p.evaluate(async () => (await axe.run(document.querySelector('#app'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] })).violations.map((v) => v.id + ':' + v.nodes.length)); };
+// Komunikat (toast) znika przenikaniem; axe w trakcie przenikania liczy kontrast z półprzezroczystego koloru. Czekamy, aż zniknie.
+const axe = async (p) => { await p.waitForFunction(() => { const t = document.getElementById('toast'); return !t || t.hidden || getComputedStyle(t).opacity === '1' && !t.getAnimations().length; }, null, { timeout: 8000 }).catch(() => {}); await p.addScriptTag({ content: AXE }); return p.evaluate(async () => (await axe.run(document.querySelector('#app'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] })).violations.map((v) => v.id + ':' + v.nodes.length + ' ' + v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', '))); };
 // Każdy widoczny przycisk na ekranie musi coś robić: znana akcja, przejście, zakładka, scenariusz, ustawienie, zakładka segmentu itd.
 const deadButtons = (p, core) => p.evaluate((core) => {
   const known = new Set(core.concat(Object.keys(window.APP.ext.acts)));

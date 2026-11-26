@@ -1,10 +1,10 @@
 <title>Co chcesz załatwić?</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="color-scheme" content="only light">
-<meta name="description" content="Nieoficjalny, klikalny prototyp koncepcyjny na mObywatel Challenge: koperta powitalna, pas kopert z terminami, asystent spraw i dokumenty. Dane fikcyjne, nic nie jest wysyłane.">
+<meta name="description" content="Spinka: nieoficjalny, klikalny prototyp asystenta spraw, przygotowany na mObywatel Challenge. Sprawy ułożone według skutków i terminów, usługi krok po kroku, dokumenty. Dane fikcyjne, nic nie jest wysyłane.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@600;700&family=Poltawski+Nowy:wght@400..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Poltawski+Nowy:wght@400..600&display=swap">
 <!--STYLE-->
 <!--/HEAD-->
 <!--GODLO-SPRITE-->
@@ -82,27 +82,65 @@
         </div>
       </div>
 
-      <section class="sp" id="splash" aria-label="Ekran startowy mObywatela" aria-describedby="sp-desc">
-        <p class="sr-only" id="sp-desc">Animacja znaku mObywatela. Prototyp demonstracyjny. Możesz ją pominąć przyciskiem Pomiń albo klawiszem Escape.</p>
-        <div class="sp-red" id="sp-red"></div>
-        <div class="sp-emblem" id="sp-emblem" aria-hidden="true">
-          <!--godlo:godlo-orzel-->
-          <!--godlo:godlo-korona-->
-          <!--godlo:godlo-->
+      <!--
+        Logowanie do prototypu: ekran aplikacji (w telefonie), pod paskiem „Prototyp”. Na komputerze opis koncepcji
+        i przykład sprawy są obok, w przewodniku (ta sama scena), więc po zalogowaniu zmienia się tylko zawartość telefonu.
+        Bez godła i bez napisu „mObywatel”. Konto wyłącznie demonstracyjne; nic nie jest wysyłane ani zapisywane.
+      -->
+      <section class="gate entry signin" id="entry" hidden role="main" aria-labelledby="entry-h">
+        <div class="si-art">
+          <svg class="si-rosette" aria-hidden="true" focusable="false"></svg>
+          <p class="si-brand"><span class="si-mark" aria-hidden="true"></span><span class="si-name"><!--marka:imie--></span><span class="si-tag">prototyp</span></p>
+          <h1 id="entry-h" tabindex="-1">Każda sprawa ma następny krok.</h1>
         </div>
-        <p class="sp-name" id="sp-name">mObywatel</p>
-        <p class="sp-load" id="sp-load" role="status" hidden><span class="spin" aria-hidden="true"></span>Wczytuję czcionki…</p>
-        <p class="sp-proto"><strong>Prototyp demonstracyjny</strong> · niezależny od administracji publicznej · dane fikcyjne</p>
-        <button type="button" class="sp-skip" data-act="skip-splash">Pomiń</button>
+        <div class="si-panel">
+          <h2 id="si-h">Zaloguj się do prototypu</h2>
+          <p class="si-demo" id="si-demo"><span>Konto demonstracyjne: <b class="mono">demo@spinka.example</b>, hasło <b class="mono">Spinka-2026</b>.</span> <button type="button" class="btn-text si-fill" data-act="si-fill">Wpisz za mnie</button></p>
+          <p class="si-sub">Nie wpisuj prawdziwego adresu ani hasła. Nic nie jest wysyłane.</p>
+          <div class="si-errsum" id="si-errsum" role="alert" tabindex="-1" hidden></div>
+          <form class="si-form" id="si-form" novalidate autocomplete="off">
+            <div class="si-field" data-f="email">
+              <label for="si-email">E-mail</label>
+              <div class="si-input"><input id="si-email" name="si-konto" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="si-email-err"></div>
+              <p class="si-err" id="si-email-err" hidden></p>
+            </div>
+            <div class="si-field" data-f="pass">
+              <label for="si-pass">Hasło</label>
+              <div class="si-input"><input id="si-pass" name="si-haslo" type="password" autocomplete="off" aria-describedby="si-caps si-pass-err">
+                <button type="button" class="si-eye" data-act="si-eye" aria-pressed="false" aria-controls="si-pass"><span class="si-eye-on"><!--ic:eye--></span><span class="si-eye-off"><!--ic:eyeOff--></span><span class="sr-only">Pokaż hasło</span></button></div>
+              <p class="si-caps" id="si-caps" hidden><!--ic:alert-->Włączony Caps Lock</p>
+              <p class="si-err" id="si-pass-err" hidden></p>
+            </div>
+            <button type="submit" class="btn primary wide si-submit"><span class="si-sub-t">Zaloguj się</span><span class="si-spin" aria-hidden="true"></span><span class="si-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+            <p class="si-status" id="si-status" role="status" aria-live="polite"></p>
+          </form>
+          <button type="button" class="btn secondary wide" data-act="entry-demo">Wejdź jako osoba demonstracyjna</button>
+          <details class="gloss entry-how">
+              <summary>Jak wygląda prawdziwe logowanie?</summary>
+              <div class="entry-how-in">
+                <p class="entry-how-lead">Opis uproszczony; szczegóły zależą od usługi, banku i telefonu. Prototyp nie łączy się z żadnym z tych sposobów.</p>
+                <h2>Pierwsze potwierdzenie tożsamości</h2>
+                <ul class="methods">
+                  <li><span class="m-ic" aria-hidden="true"><!--ic:card--></span><span><b>Bankowość elektroniczna</b><span>Logujesz się w swoim banku, a bank potwierdza, kim jesteś. Działa w bankach, które to oferują.</span></span></li>
+                  <li><span class="m-ic" aria-hidden="true"><!--ic:id--></span><span><b>e-dowód</b><span>Przykładasz dowód osobisty z warstwą elektroniczną do telefonu z NFC. Podajesz numer CAN z dowodu i kod PIN.</span></span></li>
+                  <li><span class="m-ic" aria-hidden="true"><!--ic:shieldCheck--></span><span><b>Profil Zaufany</b><span>Logujesz się danymi do swojego Profilu Zaufanego.</span></span></li>
+                </ul>
+                <h2>Gdy aplikacja jest już aktywna</h2>
+                <ul class="methods">
+                  <li><span class="m-ic" aria-hidden="true"><!--ic:phone--></span><span><b>Potwierdzenie w aplikacji lub kodem QR</b><span>Logując się do serwisu urzędu, np. na komputerze, skanujesz telefonem kod QR albo potwierdzasz logowanie w aplikacji.</span></span></li>
+                </ul>
+              </div>
+          </details>
+          <p class="foot-note">Logowanie jest symulacją: sprawdza tylko konto demonstracyjne w tej przeglądarce. To nie jest aplikacja ani usługa administracji publicznej, tylko koncepcja na mObywatel Challenge z fikcyjnymi danymi.</p>
+        </div>
       </section>
 
       <!-- Wybór osoby demonstracyjnej (po „Wejdź bez logowania”) jest głównym obszarem strony, gdy aplikacja pod nim jest wyłączona (inert). -->
       <section class="gate login" id="login" hidden role="main" aria-labelledby="login-h">
-        <header class="topbar gate-top"><span class="brand"><span class="brand-mark" aria-hidden="true"><!--godlo:godlo--></span><span class="brand-name">mObywatel</span><span class="brand-pill">prototyp</span></span></header>
+        <header class="topbar gate-top"><span class="brand"><span class="brand-mark" aria-hidden="true"><!--brand--></span><span class="brand-name"><!--marka:imie--></span><span class="brand-pill">prototyp</span></span></header>
         <div class="login-in">
           <div class="ent-head">
-            <span class="proto-pill">Prototyp demonstracyjny</span>
-            <h1 id="login-h" tabindex="-1">Wybierz osobę demonstracyjną</h1>
+                        <h1 id="login-h" tabindex="-1">Wybierz osobę demonstracyjną</h1>
             <p class="lead">To nie jest logowanie do usług państwowych. Wybierasz fikcyjną osobę, żeby zobaczyć, jak działa aplikacja. Nic nie jest wysyłane i nie podajesz żadnych danych.</p>
           </div>
           <button type="button" class="profile" data-act="enter">
@@ -126,6 +164,19 @@
   </div>
 
   <aside class="guide" aria-label="Jak przeklikać prototyp">
+    <div class="guide-entry">
+      <p class="eyebrow">Koncepcja na mObywatel Challenge · prototyp</p>
+      <p class="guide-h">Pisma, terminy i dokumenty ułożone według tego, co ma skutki.</p>
+      <p class="guide-lead"><!--marka:imie--> to asystent spraw: tłumaczy pismo, mówi, do kiedy i dlaczego, i prowadzi do następnego kroku. Niczego nie robi bez Twojej zgody.</p>
+      <h2 class="guide-sub">Przykład z prototypu</h2>
+      <ol class="guide-thread">
+        <li><span class="gt-k">Pismo z urzędu</span><span class="gt-v">Wezwanie do złożenia wyjaśnień</span></li>
+        <li><span class="gt-k">Termin</span><span class="gt-v">7 listopada, za 12 dni</span></li>
+        <li class="gt-next"><span class="gt-k">Następny krok</span><span class="gt-v">Odpowiedz z załącznikiem</span></li>
+      </ol>
+      <h2 class="guide-sub">Jak wejść</h2>
+      <p class="guide-lead">Zaloguj się kontem demonstracyjnym (dane są w telefonie obok) albo wejdź jako osoba demonstracyjna. Dane są fikcyjne, nic nie wychodzi z przeglądarki, każdą decyzję podejmujesz Ty.</p>
+    </div>
     <div id="guide-content">
       <p class="eyebrow">Koncepcja na mObywatel Challenge · prototyp</p>
       <h1 class="guide-h">Zacznij od pytania „Co chcesz załatwić?”</h1>
@@ -141,7 +192,6 @@
         <li><button type="button" data-tab="uslugi"><b>Usługi i wyszukiwarka</b><span>Wpisz „paszport” albo „dziecko”: wyniki pojawiają się od razu, sprawy są pogrupowane według tematu.</span></button></li>
         <li><button type="button" data-act="cases" data-which="todo"><b>Koperty w „Sprawach”</b><span>Nowa sprawa to zamknięta koperta. Po otwarciu: czego dotyczy, do kiedy, dlaczego to ważne i co zrobić.</span></button></li>
         <li><button type="button" data-tab="docs"><b>Dokumenty: karty albo lista</b><span>Karty przesuwasz palcem, kółkiem myszy albo strzałkami. Lista pokazuje wszystkie dokumenty naraz.</span></button></li>
-        <li><button type="button" data-act="replay-splash"><b>Ekran startowy mObywatela</b><span>Animacja znaku z godłem i wybór osoby demonstracyjnej. Odtwarza się przy każdym wejściu.</span></button></li>
       </ul>
 
       <h2 class="guide-sub">Co tu jest inaczej</h2>
@@ -152,84 +202,9 @@
         <li><b>Najpierw to, co ważne.</b> Start układa pisma, terminy i płatności według skutków i terminu. Każda sprawa mówi, co dalej.</li>
         <li><b>Bez gestów też się da.</b> Przyciski, klawiatura, lista dokumentów, większy tekst i ograniczenie animacji.</li>
       </ul>
-      <p class="guide-fine">Nazwa mObywatel i wizerunek godła RP są użyte wyłącznie do prezentacji koncepcji na mObywatel Challenge. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. Osoby, dokumenty, pisma i instytucje są fikcyjne. Prototyp nie łączy się z żadnym rejestrem. Data w prototypie jest stała na czas pokazu: <span id="demo-date"></span>; wszystkie terminy liczą się od niej.</p>
+      <p class="guide-fine"><!--marka:imie--> to niezależna koncepcja przygotowana na mObywatel Challenge. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. Osoby, dokumenty, pisma i instytucje są fikcyjne. Prototyp nie łączy się z żadnym rejestrem. Data w prototypie jest stała na czas pokazu: <span id="demo-date"></span>; wszystkie terminy liczą się od niej.</p>
     </div>
   </aside>
 </div>
-<!--
-  Logowanie do prototypu: pełny ekran (na komputerze dwie kolumny, na telefonie jedna). Bez godła i bez napisu
-  „mObywatel”: formularz z hasłem nie może wyglądać jak strona administracji (to wzorzec podszywania się).
-  Konto jest wyłącznie demonstracyjne; nic nie jest wysyłane ani zapisywane, wpisane wartości są czyszczone.
--->
-<section class="gate entry signin" id="entry" hidden role="main" aria-labelledby="entry-h">
-  <p class="si-proto"><strong>Prototyp</strong><span> · dane fikcyjne · nic nie jest wysyłane · to nie jest usługa administracji publicznej</span></p>
-  <div class="si-grid">
-    <div class="si-art">
-      <svg class="si-rosette" aria-hidden="true" focusable="false"></svg>
-      <div class="si-art-in">
-        <p class="si-brand"><span class="si-mark" aria-hidden="true"></span><span class="si-name"><!--marka:imie--></span><span class="si-tag">prototyp konkursowy</span></p>
-        <h1 id="entry-h" tabindex="-1">Każda sprawa ma następny krok.</h1>
-        <p class="si-lead">Pisma, terminy, płatności i dokumenty w jednym miejscu, ułożone według tego, co ma skutki. <!--marka:imie--> tłumaczy, podpowiada i niczego nie robi bez Twojej zgody.</p>
-        <ol class="si-thread" aria-label="Przykład sprawy w prototypie">
-          <li class="si-step"><span class="si-step-ic" aria-hidden="true"><!--ic:mail--></span><span><b>Pismo z urzędu</b><span>Wezwanie do złożenia wyjaśnień</span></span></li>
-          <li class="si-step"><span class="si-step-ic" aria-hidden="true"><!--ic:clock--></span><span><b>Termin</b><span>7 listopada, za 12 dni</span></span></li>
-          <li class="si-step si-next"><span class="si-step-ic" aria-hidden="true"><!--ic:arrowRight--></span><span><b>Następny krok</b><span>Odpowiedz z załącznikiem</span></span></li>
-        </ol>
-        <ul class="si-facts">
-          <li><!--ic:shieldCheck--><span>Dane fikcyjne</span></li>
-          <li><!--ic:lock--><span>Nic nie wychodzi z przeglądarki</span></li>
-          <li><!--ic:hand--><span>Decyzje podejmujesz Ty</span></li>
-        </ul>
-      </div>
-    </div>
-    <div class="si-panel">
-      <div class="si-card">
-        <h2 id="si-h">Zaloguj się do prototypu</h2>
-        <p class="si-sub">Konto demonstracyjne. <b>Nie wpisuj prawdziwego adresu ani hasła.</b></p>
-        <div class="si-demo" id="si-demo">
-          <p class="si-demo-k"><!--ic:key-->Dane konta demonstracyjnego</p>
-          <dl><div><dt>E-mail</dt><dd class="mono">demo@spinka.example</dd></div><div><dt>Hasło</dt><dd class="mono">Spinka-2026</dd></div></dl>
-          <button type="button" class="btn-text si-fill" data-act="si-fill">Wpisz za mnie</button>
-        </div>
-        <div class="si-errsum" id="si-errsum" role="alert" tabindex="-1" hidden></div>
-        <form class="si-form" id="si-form" novalidate autocomplete="off">
-          <div class="si-field" data-f="email">
-            <label for="si-email">E-mail</label>
-            <div class="si-input"><span class="si-in-ic" aria-hidden="true"><!--ic:mail--></span><input id="si-email" name="si-konto" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="si-email-err"></div>
-            <p class="si-err" id="si-email-err" hidden></p>
-          </div>
-          <div class="si-field" data-f="pass">
-            <label for="si-pass">Hasło</label>
-            <div class="si-input"><span class="si-in-ic" aria-hidden="true"><!--ic:lock--></span><input id="si-pass" name="si-haslo" type="password" autocomplete="off" aria-describedby="si-caps si-pass-err">
-              <button type="button" class="si-eye" data-act="si-eye" aria-pressed="false" aria-controls="si-pass"><span class="si-eye-on"><!--ic:eye--></span><span class="si-eye-off"><!--ic:eyeOff--></span><span class="sr-only">Pokaż hasło</span></button></div>
-            <p class="si-caps" id="si-caps" hidden><!--ic:alert-->Włączony Caps Lock</p>
-            <p class="si-err" id="si-pass-err" hidden></p>
-          </div>
-          <button type="submit" class="btn primary wide si-submit"><span class="si-sub-t">Zaloguj się</span><span class="si-spin" aria-hidden="true"></span><span class="si-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
-          <p class="si-status" id="si-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="si-or" aria-hidden="true"><span>albo</span></div>
-        <button type="button" class="btn secondary wide" data-act="entry-demo">Wejdź jako osoba demonstracyjna</button>
-        <details class="gloss entry-how">
-            <summary>Jak wygląda prawdziwe logowanie?</summary>
-            <div class="entry-how-in">
-              <p class="entry-how-lead">Opis uproszczony; szczegóły zależą od usługi, banku i telefonu. Prototyp nie łączy się z żadnym z tych sposobów.</p>
-              <h2>Pierwsze potwierdzenie tożsamości</h2>
-              <ul class="methods">
-                <li><span class="m-ic" aria-hidden="true"><!--ic:card--></span><span><b>Bankowość elektroniczna</b><span>Logujesz się w swoim banku, a bank potwierdza, kim jesteś. Działa w bankach, które to oferują.</span></span></li>
-                <li><span class="m-ic" aria-hidden="true"><!--ic:id--></span><span><b>e-dowód</b><span>Przykładasz dowód osobisty z warstwą elektroniczną do telefonu z NFC. Podajesz numer CAN z dowodu i kod PIN.</span></span></li>
-                <li><span class="m-ic" aria-hidden="true"><!--ic:shieldCheck--></span><span><b>Profil Zaufany</b><span>Logujesz się danymi do swojego Profilu Zaufanego.</span></span></li>
-              </ul>
-              <h2>Gdy aplikacja jest już aktywna</h2>
-              <ul class="methods">
-                <li><span class="m-ic" aria-hidden="true"><!--ic:phone--></span><span><b>Potwierdzenie w aplikacji lub kodem QR</b><span>Logując się do serwisu urzędu, np. na komputerze, skanujesz telefonem kod QR albo potwierdzasz logowanie w aplikacji.</span></span></li>
-              </ul>
-            </div>
-          </details>
-        <p class="foot-note">Logowanie jest symulacją: sprawdza tylko konto demonstracyjne w tej przeglądarce. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej, tylko koncepcja na mObywatel Challenge z fikcyjnymi danymi.</p>
-      </div>
-    </div>
-  </div>
-</section>
 <div class="sr-only" id="announce" aria-live="polite"></div>
 <!--SCRIPTS-->

@@ -219,7 +219,8 @@
     { go: 'platnosci', icon: 'coin', t: 'Płatności', d: () => { const n = A.s2.payments.filter((x) => !st().paid[x.id]).length; return n ? A.plural(n, 'należność', 'należności', 'należności') + ' do zapłaty' : 'Wszystko opłacone'; } },
     { go: 'kalendarz', icon: 'calendar', t: 'Kalendarz terminów', d: () => 'Pisma, dokumenty, OC i płatności w jednym miejscu' }
   ];
-  const costPill = (x) => (x.cost ? U.pill(x.cost.amount ? 'Płatne' : 'Bezpłatnie', x.cost.amount ? 'warn' : 'ok') : U.pill('Prowadzi do rozpoczętej sprawy', 'info'));
+  // Na liście tylko to, co zmienia decyzję: opłata. „Bezpłatnie” jest domyślne, koszt i tak pokazuje krok „Koszty”.
+  const costPill = (x) => (x.cost ? (x.cost.amount ? U.pill('Płatne', 'warn') : '') : '<span class="s2-svc-note">Prowadzi do rozpoczętej sprawy</span>');
   const procRow = (x) =>
     '<li><button type="button" class="row s2-svc" data-go="proces" data-id="' + x.id + '">' +
       '<span class="row-ic tone-neutral" aria-hidden="true">' + ic(x.icon, 24) + '</span>' +
@@ -317,10 +318,12 @@
     A.store.update((s) => { s.drafts[W.id] = { step: W.step, values: W.values, saved: A.store.iso(T.today) }; });
     if (!silent) A.toast('Zapisano wersję roboczą: ' + P.title + '. Znajdziesz ją na Starcie i w „Załatw za mnie”.', 'ok');
   }
+  // Jeden wskaźnik postępu: „Krok 2 z 6: Dokumenty” i pasek z sześciu odcinków. Nazwy wszystkich kroków są w liście
+  // dla czytnika ekranu (aria-current na bieżącym), ale na ekranie widać tylko bieżący, więc nic się nie łamie w połowie słowa.
   function stepper(step) {
-    return '<ol class="s2-stepper" aria-label="Kroki sprawy">' + KROKI.map((k, i) =>
-      '<li class="' + (i < step ? 'done' : i === step ? 'now' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><span class="s2-step-n" aria-hidden="true">' + (i < step ? ic('check', 16) : i + 1) + '</span><span class="s2-step-l">' + k + '</span></li>').join('') + '</ol>' +
-      U.progress(step + 1, KROKI.length, 'Postęp kreatora');
+    return '<p class="s2-step-now" aria-hidden="true">Krok ' + (step + 1) + ' z ' + KROKI.length + ': <b>' + KROKI[step] + '</b></p>' +
+      '<ol class="s2-stepper" aria-label="Kroki sprawy">' + KROKI.map((k, i) =>
+      '<li class="' + (i < step ? 'done' : i === step ? 'now' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><span class="sr-only s2-step-n">' + (i + 1) + (i < step ? ', zrobione' : '') + '. </span><span class="sr-only s2-step-l">' + k + '</span></li>').join('') + '</ol>';
   }
   function costOf(P, v) { return P.cost && P.cost.byVal ? P.cost.byVal(v) : P.cost ? P.cost.amount : 0; }
   function summaryRows(P, v) {

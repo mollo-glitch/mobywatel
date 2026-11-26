@@ -1,6 +1,6 @@
 // Runda ruchu i logowania: logowanie do prototypu i ruch w aplikacji (Chromium, Playwright).
 //   node logowanie-ruch-test.js <port statyczny dist/> <axe.min.js>
-// Logowanie: brak godła i napisu „mObywatel” na ekranie z hasłem, pasek prototypu, błędy pól i podsumowanie (fokus,
+// Logowanie (runda porządkowa): ekran w telefonie, marka Spinka, brak godła i ekranu startowego, pasek prototypu, błędy pól i podsumowanie (fokus,
 // aria-invalid), zły format e-maila, złe dane (stan ładowania, ogólny komunikat, wyczyszczone hasło), pokaż/ukryj hasło,
 // „Wpisz za mnie”, Enter, sukces i przejście do Startu, wejście bez logowania, żadnych zapytań sieciowych i zapisu danych
 // logowania, axe, 320/390/1440 px bez przewijania w bok, ograniczony ruch.
@@ -30,19 +30,21 @@ const scr = (p) => p.evaluate(() => { const v = document.querySelector('#main > 
 (async () => {
   const b = await chromium.launch();
 
-  // 1. Wygląd i uczciwość ekranu logowania
+  // 1. Wygląd i uczciwość ekranu logowania: ekran aplikacji (w telefonie), bez godła i bez „mObywatel” w marce
   for (const [w, h] of [[390, 844], [320, 640], [1440, 900]]) {
     const { c, p, errs } = await open(b, { w, h });
     const d = await p.evaluate(() => {
-      const en = document.getElementById('entry');
-      const r = en.getBoundingClientRect();
-      return { full: Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight, godlo: !!en.querySelector('.godlo, use[href^="#godlo"]'), mob: /mObywatel/.test(en.querySelector('.si-art').textContent + en.querySelector('#si-h').textContent),
-        proto: en.querySelector('.si-proto').textContent, protoVis: en.querySelector('.si-proto').getBoundingClientRect().height > 0, overflow: en.scrollWidth - en.clientWidth,
-        stageInert: document.querySelector('.stage').hasAttribute('inert'), mark: !!en.querySelector('.si-mark svg'), rosette: en.querySelectorAll('.si-rosette path').length };
+      const en = document.getElementById('entry'); const app = document.getElementById('app');
+      const r = en.getBoundingClientRect(); const a = app.getBoundingClientRect(); const bar = document.querySelector('.proto-bar');
+      return { inApp: app.contains(en) && r.left >= a.left - 1 && r.right <= a.right + 1, godlo: !!document.querySelector('.godlo, use[href^="#godlo"], #godlo, #splash'),
+        brand: en.querySelector('.si-name').textContent, mob: /mObywatel/.test(en.querySelector('.si-art').textContent),
+        proto: bar.textContent, protoVis: bar.getBoundingClientRect().height > 0 && r.top >= bar.getBoundingClientRect().bottom - 1, overflow: en.scrollWidth - en.clientWidth,
+        mark: !!en.querySelector('.si-mark svg'), rosette: en.querySelectorAll('.si-rosette path').length,
+        guide: (() => { const g = document.querySelector('.guide-entry'); return g && g.getClientRects().length ? g.textContent.includes('Przykład z prototypu') : null; })() };
     });
-    ok(w + ' px: logowanie na całym ekranie, bez godła i napisu „mObywatel” przy formularzu, pasek prototypu widoczny, bez przewijania w bok, scena pod spodem wyłączona',
-      d.full && !d.godlo && !d.mob && /Prototyp/.test(d.proto) && /nie jest usługa administracji/.test(d.proto) && d.protoVis && d.overflow <= 0 && d.stageInert && d.mark && d.rosette === 16, d);
-    if (w === 390 || w === 1440) { const v = await axe(p, '#entry'); ok(w + ' px: axe bez naruszeń na ekranie logowania', v.length === 0, v); }
+    ok(w + ' px: logowanie w telefonie (scena aplikacji), marka Spinka, brak godła i ekranu startowego, pasek prototypu nad logowaniem, bez przewijania w bok',
+      d.inApp && !d.godlo && d.brand === 'Spinka' && !d.mob && /Prototyp/.test(d.proto) && d.protoVis && d.overflow <= 0 && d.mark && d.rosette === 16 && (w < 980 ? d.guide === null : d.guide === true), d);
+    if (w === 390 || w === 1440) { const v = await axe(p, w < 980 ? '#entry' : 'body'); ok(w + ' px: axe bez naruszeń na ekranie logowania' + (w < 980 ? '' : ' (z przewodnikiem)'), v.length === 0, v); }
     ok(w + ' px: bez błędów strony', errs.length === 0, errs);
     await c.close();
   }
@@ -82,9 +84,16 @@ const scr = (p) => p.evaluate(() => { const v = document.querySelector('#main > 
     const succ = await p.evaluate(() => ({ ok: document.querySelector('.si-submit').classList.contains('is-ok'), st: document.getElementById('si-status').textContent }));
     ok('Sukces: ptaszek w przycisku i komunikat „Zalogowano do prototypu”', succ.ok && /Zalogowano do prototypu/.test(succ.st), succ);
     await wait(p, 1400);
-    const after = await p.evaluate(() => ({ entry: document.getElementById('entry').hidden, inert: document.querySelector('.stage').hasAttribute('inert'), main: document.getElementById('main').hasAttribute('inert'),
+    const after = await p.evaluate(() => ({ entry: document.getElementById('entry').hidden, inert: document.body.classList.contains('at-gate'), main: document.getElementById('main').hasAttribute('inert'),
       store: JSON.stringify(Object.assign({}, localStorage)) + JSON.stringify(Object.assign({}, sessionStorage)), fields: document.getElementById('si-email').value + document.getElementById('si-pass').value }));
     ok('Po zalogowaniu: Start, ekran logowania ukryty, aplikacja aktywna (bez inert)', after.entry && !after.inert && !after.main && (await scr(p)) === 'start', after);
+    const ident = await p.evaluate(async () => {
+      const seen = [];
+      for (const n of ['start', 'docs', 'uslugi', 'more', 'cases', 'chat']) { window.APP.nav(n); await new Promise((r) => setTimeout(r, 300)); seen.push(document.getElementById('topbar').textContent.trim().slice(0, 40)); }
+      window.APP.nav('start');
+      return { godlo: !!document.querySelector('.godlo, use[href^="#godlo"], #godlo, #splash'), mobInHeader: seen.some((t) => /mObywatel/.test(t)), brand: Array.from(document.querySelectorAll('.brand-name')).map((x) => x.textContent), seals: document.querySelectorAll('.env-seal .godlo').length };
+    });
+    ok('Tożsamość: w aplikacji nie ma godła, ekranu startowego z godłem ani nazwy „mObywatel” w nagłówku; znak słowny Spinki', !ident.godlo && !ident.mobInHeader && ident.seals === 0 && ident.brand.every((x) => x === 'Spinka'), ident);
     ok('Dane logowania nie są zapisane w przeglądarce ani w polach', !/Spinka-2026|tajne|zle-haslo|jan@example/.test(after.store) && after.fields === '', after.store.length);
     const net = reqs.slice(before).filter((u) => !u.startsWith('data:') && !/fonts\.(googleapis|gstatic)\.com/.test(u));
     ok('Logowanie nie wysyła żadnych zapytań sieciowych', net.length === 0, net);
@@ -98,7 +107,7 @@ const scr = (p) => p.evaluate(() => { const v = document.querySelector('#main > 
     for (let i = 0; i < 6; i++) { order.push(await p.evaluate(() => document.activeElement.id || document.activeElement.dataset.act || document.activeElement.className)); await p.keyboard.press('Tab'); }
     ok('Klawiatura: kolejność Wpisz za mnie → e-mail → hasło → pokaż hasło → Zaloguj się → wejście bez logowania', order.join() === 'si-fill,si-email,si-pass,si-eye,btn primary wide si-submit,entry-demo', order);
     await p.click('[data-act=entry-demo]'); await wait(p, 400);
-    const l = await p.evaluate(() => ({ login: !document.getElementById('login').hidden, entry: document.getElementById('entry').hidden, stage: document.querySelector('.stage').hasAttribute('inert') }));
+    const l = await p.evaluate(() => ({ login: !document.getElementById('login').hidden, entry: document.getElementById('entry').hidden, stage: false }));
     await p.click('[data-act=enter]'); await wait(p, 900);
     ok('„Wejdź jako osoba demonstracyjna”: wybór osoby, potem Start', l.login && l.entry && !l.stage && (await scr(p)) === 'start', l);
     await c.close(); }

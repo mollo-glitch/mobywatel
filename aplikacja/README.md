@@ -4,6 +4,19 @@ Klikalny prototyp koncepcyjny. Aplikacja zaczyna od pytania „Co chcesz załatw
 
 > Nazwa mObywatel i wizerunek godła RP są użyte wyłącznie do prezentacji koncepcji na mObywatel Challenge. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. Osoby, dokumenty, pisma i instytucje są fikcyjne. Prototyp nie łączy się z żadnym rejestrem, niczego nie wysyła i nie ma prawdziwego logowania.
 
+## Runda porządkowa: Spinka jako jedyna marka (26.11.2026)
+
+- **Tożsamość:** w aplikacji nie ma godła ani nazwy „mObywatel” (nagłówek, wybór osoby, pieczęcie kopert, ekran
+  startowy usunięty razem z plikiem źródłowym godła). Nagłówek: znak i nazwa Spinki. mObywatel Challenge zostaje w tekście.
+- **Logowanie w scenie aplikacji:** ekran w telefonie pod paskiem „Prototyp”; na komputerze opis koncepcji i przykład
+  sprawy w przewodniku obok. Po zalogowaniu zmienia się tylko zawartość telefonu (przenikanie, bez skalowania).
+- **„Papier urzędowy”:** ciepłe tło, listy z liniami zamiast osobnych kart, jeden poziom cienia dla obiektów,
+  promienie 4/8/12/20, jeden krój interfejsu (Atkinson), Poltawski tylko w nazwie Spinki i nagłówku rozmowy,
+  czerwień tylko dla akcji głównej i marki, bez wersalików i przerywanych ramek.
+- **Poprawki:** jeden wskaźnik postępu kreatora, zawijane filtry Kalendarza, mniej pigułek.
+- Build `fb14cae4`. Testy: logowanie i ruch 34/34, Spinka 2.0 62/62, regresja 40/40, atrapa Workers AI 12/12,
+  strona 83/83, otwarcie 28/28, ścieżki 12/12, stopka 14/14. Szczegóły: `../research/FINAL_DESIGN_IMPLEMENTATION.md`.
+
 ## Runda ruchu i logowania (26.11.2026)
 
 - **Logowanie do prototypu** (`src/logowanie.js`, ekran `#entry`): pełny ekran, na komputerze dwie kolumny, na telefonie
@@ -87,7 +100,10 @@ wersją roboczą, płatności, skrzynka, kalendarz, bezpieczeństwo, rodzina, po
 wysoki kontrast, tryb uproszczony, axe na 14 ekranach i formularzu z błędami, przyciski bez działania, fokus
 niezasłonięty przez pasek kreatora przy standardowym i największym tekście, 320 px).
 
-## Ekran startowy (przy każdym wejściu)
+## Ekran startowy (usunięty w rundzie porządkowej, 26.11.2026)
+
+> Opis poniżej jest historyczny. Animacja z godłem nie jest już częścią aplikacji (zostaje tylko w filmie na stronie
+> projektu); aplikacja zaczyna się od logowania do prototypu. Test `testy/runda-29/godlo-test.js` został usunięty.
 
 Sekwencja, około 2,4 s animacji i chwila na odczyt; od czerwonego ekranu do wyboru osoby około 3,2 s:
 

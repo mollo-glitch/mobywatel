@@ -140,7 +140,6 @@
       '<section class="sec s2-attn" aria-labelledby="h-attn">' +
         '<div class="sec-head pad"><h2 id="h-attn">Wymaga Twojej uwagi <span class="s2-count">' + attn.length + '</span></h2>' +
           '<button type="button" class="btn-text" data-act="cases" data-which="todo">Wszystkie</button></div>' +
-        '<p class="s2-sec-lead pad">Najpierw to, co ma poważne skutki, potem to, co ma bliski termin.</p>' +
         (attn.length
           ? '<ol class="s2-attn-list pad">' + top.map(attnCard).join('') + '</ol>' +
             (rest.length ? '<ol class="s2-attn-list pad" id="s2-attn-rest" start="4" hidden>' + rest.map((o, i) => attnCard(o, i + 3)).join('') + '</ol>' +
