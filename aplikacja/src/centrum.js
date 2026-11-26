@@ -158,6 +158,12 @@
       '<p class="foot-note pad">Nieoficjalny prototyp konkursowy na mObywatel Challenge. Osoby, sprawy, płatności i dokumenty są fikcyjne. Nic nie jest wysyłane do żadnego urzędu.</p>'
     );
     s._after = () => {
+      // Pierwszy Start po zalogowaniu: treść pojawia się w kolejności ważności (stan, sprawy wymagające uwagi, pytanie,
+      // skróty, sprawy w toku, dokumenty). Tylko raz; powrót na zakładkę Start niczego nie animuje.
+      if (A.justEntered) {
+        A.justEntered = false;
+        U.stagger(s.querySelectorAll('.s2-status, .s2-attn > .sec-head, .s2-attn-list:not([hidden]) > .s2-attn-item, .s2-attn > .pad:not(.s2-sec-lead), .sec.pad, .s2-quick > li, .s2-adv'), { y: 12, ms: 320, step: 45, delay: 120, max: 10 });
+      }
       // Paski postępu rosną od zera przy pierwszym pokazaniu (transform, bez zmiany układu).
       if (!A.reducedMotion()) s.querySelectorAll('.pbar-fill').forEach((f, i) => U.animate(f, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(var(--p))' }], 600, { delay: 120 + i * 60, fill: 'backwards' }));
     };

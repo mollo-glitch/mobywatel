@@ -96,66 +96,7 @@
         <button type="button" class="sp-skip" data-act="skip-splash">Pomiń</button>
       </section>
 
-      <!-- Ekrany wejścia są głównym obszarem strony, gdy aplikacja pod nimi jest wyłączona (inert): role="main". -->
-      <section class="gate login entry" id="entry" hidden role="main" aria-labelledby="entry-h">
-        <!-- Ten sam nagłówek co w aplikacji: znak w tym samym miejscu, w które „osiada” animacja startowa. -->
-        <header class="topbar gate-top"><span class="brand"><span class="brand-mark" aria-hidden="true"><!--godlo:godlo--></span><span class="brand-name">mObywatel</span><span class="brand-pill">prototyp</span></span></header>
-        <div class="login-in">
-          <!-- Scena powitalna: otwarta koperta z pieczęcią (jak sprawy w aplikacji), z której wysuwają się dokument i termin.
-               Ozdobna; to samo mówią nagłówek i opis pod nią. -->
-          <div class="inv" aria-hidden="true">
-            <div class="inv-back"></div>
-            <svg class="inv-flap" viewBox="0 0 100 40" preserveAspectRatio="none" focusable="false"><path d="M0 40 L50 0 L100 40 Z"/></svg>
-            <div class="inv-doc">
-              <span class="inv-doc-k">Tożsamość</span>
-              <span class="inv-doc-n">Dowód osobisty</span>
-              <span class="inv-doc-ic"><!--ic:id--></span>
-            </div>
-            <div class="inv-case sig">
-              <span class="inv-case-k">Do załatwienia</span>
-              <span class="inv-case-t">Kończy się OC</span>
-              <span class="inv-case-n">za 9 dni</span>
-            </div>
-            <div class="inv-front">
-              <span class="inv-seal"><!--godlo:godlo--></span>
-              <span class="inv-stamp"><b>Prototyp</b><span>dane fikcyjne</span></span>
-            </div>
-          </div>
-          <div class="ent-head">
-            <h1 id="entry-h" tabindex="-1">Twoje sprawy w&nbsp;jednym miejscu</h1>
-            <p class="lead">To demonstracja: wchodzisz jako osoba fikcyjna. Niczego nie wpisujesz i&nbsp;nic nie jest wysyłane.</p>
-          </div>
-          <div class="ent-real">
-            <p class="ent-real-k">Prawdziwe logowanie ma dwa etapy</p>
-            <ol class="ent-two">
-              <li><span class="ent-n" aria-hidden="true">1</span><span><b>Pierwszy raz</b> potwierdzasz tożsamość</span></li>
-              <li><span class="ent-n" aria-hidden="true">2</span><span><b>Potem</b> hasło, odcisk palca lub twarz</span></li>
-            </ol>
-          </div>
-          <details class="gloss entry-how">
-            <summary>Jak wygląda prawdziwe logowanie?</summary>
-            <div class="entry-how-in">
-              <p class="entry-how-lead">Opis uproszczony; szczegóły zależą od usługi, banku i telefonu. Prototyp nie łączy się z żadnym z tych sposobów.</p>
-              <h2>Pierwsze potwierdzenie tożsamości</h2>
-              <ul class="methods">
-                <li><span class="m-ic" aria-hidden="true"><!--ic:card--></span><span><b>Bankowość elektroniczna</b><span>Logujesz się w swoim banku, a bank potwierdza, kim jesteś. Działa w bankach, które to oferują.</span></span></li>
-                <li><span class="m-ic" aria-hidden="true"><!--ic:id--></span><span><b>e-dowód</b><span>Przykładasz dowód osobisty z warstwą elektroniczną do telefonu z NFC. Podajesz numer CAN z dowodu i kod PIN.</span></span></li>
-                <li><span class="m-ic" aria-hidden="true"><!--ic:shieldCheck--></span><span><b>Profil Zaufany</b><span>Logujesz się danymi do swojego Profilu Zaufanego.</span></span></li>
-              </ul>
-              <h2>Gdy aplikacja jest już aktywna</h2>
-              <ul class="methods">
-                <li><span class="m-ic" aria-hidden="true"><!--ic:phone--></span><span><b>Potwierdzenie w aplikacji lub kodem QR</b><span>Logując się do serwisu urzędu, np. na komputerze, skanujesz telefonem kod QR albo potwierdzasz logowanie w aplikacji.</span></span></li>
-              </ul>
-            </div>
-          </details>
-          <p class="foot-note">To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. To koncepcja na mObywatel Challenge z fikcyjnymi danymi.</p>
-        </div>
-        <!-- Stopka z przyciskiem poza przewijaną treścią (jak dolny pasek aplikacji): zawsze pod ręką i niczego nie zasłania. -->
-        <div class="entry-cta">
-          <button type="button" class="btn primary wide" data-act="entry-demo">Wejdź do demonstracji<!--ic:arrowRight--></button>
-        </div>
-      </section>
-
+      <!-- Wybór osoby demonstracyjnej (po „Wejdź bez logowania”) jest głównym obszarem strony, gdy aplikacja pod nim jest wyłączona (inert). -->
       <section class="gate login" id="login" hidden role="main" aria-labelledby="login-h">
         <header class="topbar gate-top"><span class="brand"><span class="brand-mark" aria-hidden="true"><!--godlo:godlo--></span><span class="brand-name">mObywatel</span><span class="brand-pill">prototyp</span></span></header>
         <div class="login-in">
@@ -215,5 +156,80 @@
     </div>
   </aside>
 </div>
+<!--
+  Logowanie do prototypu: pełny ekran (na komputerze dwie kolumny, na telefonie jedna). Bez godła i bez napisu
+  „mObywatel”: formularz z hasłem nie może wyglądać jak strona administracji (to wzorzec podszywania się).
+  Konto jest wyłącznie demonstracyjne; nic nie jest wysyłane ani zapisywane, wpisane wartości są czyszczone.
+-->
+<section class="gate entry signin" id="entry" hidden role="main" aria-labelledby="entry-h">
+  <p class="si-proto"><strong>Prototyp</strong><span> · dane fikcyjne · nic nie jest wysyłane · to nie jest usługa administracji publicznej</span></p>
+  <div class="si-grid">
+    <div class="si-art">
+      <svg class="si-rosette" aria-hidden="true" focusable="false"></svg>
+      <div class="si-art-in">
+        <p class="si-brand"><span class="si-mark" aria-hidden="true"></span><span class="si-name"><!--marka:imie--></span><span class="si-tag">prototyp konkursowy</span></p>
+        <h1 id="entry-h" tabindex="-1">Każda sprawa ma następny krok.</h1>
+        <p class="si-lead">Pisma, terminy, płatności i dokumenty w jednym miejscu, ułożone według tego, co ma skutki. <!--marka:imie--> tłumaczy, podpowiada i niczego nie robi bez Twojej zgody.</p>
+        <ol class="si-thread" aria-label="Przykład sprawy w prototypie">
+          <li class="si-step"><span class="si-step-ic" aria-hidden="true"><!--ic:mail--></span><span><b>Pismo z urzędu</b><span>Wezwanie do złożenia wyjaśnień</span></span></li>
+          <li class="si-step"><span class="si-step-ic" aria-hidden="true"><!--ic:clock--></span><span><b>Termin</b><span>7 listopada, za 12 dni</span></span></li>
+          <li class="si-step si-next"><span class="si-step-ic" aria-hidden="true"><!--ic:arrowRight--></span><span><b>Następny krok</b><span>Odpowiedz z załącznikiem</span></span></li>
+        </ol>
+        <ul class="si-facts">
+          <li><!--ic:shieldCheck--><span>Dane fikcyjne</span></li>
+          <li><!--ic:lock--><span>Nic nie wychodzi z przeglądarki</span></li>
+          <li><!--ic:hand--><span>Decyzje podejmujesz Ty</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="si-panel">
+      <div class="si-card">
+        <h2 id="si-h">Zaloguj się do prototypu</h2>
+        <p class="si-sub">Konto demonstracyjne. <b>Nie wpisuj prawdziwego adresu ani hasła.</b></p>
+        <div class="si-demo" id="si-demo">
+          <p class="si-demo-k"><!--ic:key-->Dane konta demonstracyjnego</p>
+          <dl><div><dt>E-mail</dt><dd class="mono">demo@spinka.example</dd></div><div><dt>Hasło</dt><dd class="mono">Spinka-2026</dd></div></dl>
+          <button type="button" class="btn-text si-fill" data-act="si-fill">Wpisz za mnie</button>
+        </div>
+        <div class="si-errsum" id="si-errsum" role="alert" tabindex="-1" hidden></div>
+        <form class="si-form" id="si-form" novalidate autocomplete="off">
+          <div class="si-field" data-f="email">
+            <label for="si-email">E-mail</label>
+            <div class="si-input"><span class="si-in-ic" aria-hidden="true"><!--ic:mail--></span><input id="si-email" name="si-konto" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="si-email-err"></div>
+            <p class="si-err" id="si-email-err" hidden></p>
+          </div>
+          <div class="si-field" data-f="pass">
+            <label for="si-pass">Hasło</label>
+            <div class="si-input"><span class="si-in-ic" aria-hidden="true"><!--ic:lock--></span><input id="si-pass" name="si-haslo" type="password" autocomplete="off" aria-describedby="si-caps si-pass-err">
+              <button type="button" class="si-eye" data-act="si-eye" aria-pressed="false" aria-controls="si-pass"><span class="si-eye-on"><!--ic:eye--></span><span class="si-eye-off"><!--ic:eyeOff--></span><span class="sr-only">Pokaż hasło</span></button></div>
+            <p class="si-caps" id="si-caps" hidden><!--ic:alert-->Włączony Caps Lock</p>
+            <p class="si-err" id="si-pass-err" hidden></p>
+          </div>
+          <button type="submit" class="btn primary wide si-submit"><span class="si-sub-t">Zaloguj się</span><span class="si-spin" aria-hidden="true"></span><span class="si-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+          <p class="si-status" id="si-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="si-or" aria-hidden="true"><span>albo</span></div>
+        <button type="button" class="btn secondary wide" data-act="entry-demo">Wejdź jako osoba demonstracyjna</button>
+        <details class="gloss entry-how">
+            <summary>Jak wygląda prawdziwe logowanie?</summary>
+            <div class="entry-how-in">
+              <p class="entry-how-lead">Opis uproszczony; szczegóły zależą od usługi, banku i telefonu. Prototyp nie łączy się z żadnym z tych sposobów.</p>
+              <h2>Pierwsze potwierdzenie tożsamości</h2>
+              <ul class="methods">
+                <li><span class="m-ic" aria-hidden="true"><!--ic:card--></span><span><b>Bankowość elektroniczna</b><span>Logujesz się w swoim banku, a bank potwierdza, kim jesteś. Działa w bankach, które to oferują.</span></span></li>
+                <li><span class="m-ic" aria-hidden="true"><!--ic:id--></span><span><b>e-dowód</b><span>Przykładasz dowód osobisty z warstwą elektroniczną do telefonu z NFC. Podajesz numer CAN z dowodu i kod PIN.</span></span></li>
+                <li><span class="m-ic" aria-hidden="true"><!--ic:shieldCheck--></span><span><b>Profil Zaufany</b><span>Logujesz się danymi do swojego Profilu Zaufanego.</span></span></li>
+              </ul>
+              <h2>Gdy aplikacja jest już aktywna</h2>
+              <ul class="methods">
+                <li><span class="m-ic" aria-hidden="true"><!--ic:phone--></span><span><b>Potwierdzenie w aplikacji lub kodem QR</b><span>Logując się do serwisu urzędu, np. na komputerze, skanujesz telefonem kod QR albo potwierdzasz logowanie w aplikacji.</span></span></li>
+              </ul>
+            </div>
+          </details>
+        <p class="foot-note">Logowanie jest symulacją: sprawdza tylko konto demonstracyjne w tej przeglądarce. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej, tylko koncepcja na mObywatel Challenge z fikcyjnymi danymi.</p>
+      </div>
+    </div>
+  </div>
+</section>
 <div class="sr-only" id="announce" aria-live="polite"></div>
 <!--SCRIPTS-->

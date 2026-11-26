@@ -19,6 +19,17 @@ window.APP = window.APP || {};
   U.animate = (el, frames, ms, opts) => (el && el.animate && !A.reducedMotion()
     ? el.animate(frames, Object.assign({ duration: ms || U.MOTION.fast, easing: U.MOTION.ease }, opts || {}))
     : null);
+  // Kaskada: elementy pojawiają się po kolei (krótki odstęp, mały ruch w górę). Tylko widoczne elementy, najwyżej `max`
+  // (dalsze bez opóźnienia), żeby długie listy nie „ciągnęły się”. Przy ograniczonym ruchu nic się nie dzieje.
+  U.stagger = (nodes, o) => {
+    o = Object.assign({ y: 10, ms: 260, step: 35, delay: 0, max: 8 }, o || {});
+    let k = 0;
+    Array.from(nodes || []).forEach((n) => {
+      if (!n.getClientRects().length) return;
+      U.animate(n, [{ opacity: 0, transform: 'translateY(' + o.y + 'px)' }, { opacity: 1, transform: 'none' }], o.ms, { delay: o.delay + Math.min(k, o.max) * o.step, fill: 'backwards' });
+      k++;
+    });
+  };
 
   /* ---------- drobne elementy ---------- */
 

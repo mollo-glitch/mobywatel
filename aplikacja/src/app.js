@@ -699,8 +699,11 @@
     swap(m, old, view, tabSwitch ? (TABS.indexOf(r.name) > TABS.indexOf(shown.name) ? 1 : -1) : moving && hint === 'push' ? 1 : moving && hint === 'pop' ? -1 : 0);
     renderTopbar(r);
     const curTab = TABS.includes(r.name) ? r.name : stack[0].name;
+    const prevTab = document.querySelector('.tab.on');
     document.querySelectorAll('.tab').forEach((t) => {
       const on = t.dataset.tab === curTab;
+      // Nowo wybrana zakładka: ikona krótko rośnie do pełnego rozmiaru (220 ms), wskaźnik przesuwa się osobno (Ind).
+      if (on && prevTab && prevTab !== t && A.ui) A.ui.animate(t.querySelector('.tab-ic'), [{ transform: 'scale(.86)' }, { transform: 'none' }], 220);
       t.classList.toggle('on', on);
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
@@ -944,12 +947,16 @@
     refreshBadges();
   }
 
+  let lastBadge = null;
   function refreshBadges() {
     const n = A.newCount();
     const btn = document.getElementById('env-btn');
     if (btn) {
       btn.setAttribute('aria-label', 'Powiadomienia' + (n ? ', ' + plural(n, 'nowe', 'nowe', 'nowych') : ', brak nowych'));
       const b = btn.querySelector('.badge');
+      // Nowa liczba: odznaka krótko „podskakuje” (raz, 220 ms), żeby było widać zmianę; bez pętli.
+      if (n && lastBadge !== null && n !== lastBadge && A.ui) A.ui.animate(b, [{ transform: 'scale(.55)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'none' }], 240);
+      lastBadge = n;
       b.textContent = n;
       b.hidden = !n;
     }
@@ -2331,39 +2338,24 @@
   const underProtoBar = (el) => { el.style.top = $('.proto-bar').offsetHeight + 'px'; };
 
   // Demonstracyjne wejście: opis prawdziwego logowania i droga do demonstracji bez wpisywania danych.
+  // Logowanie do prototypu zajmuje cały ekran (poza ramką telefonu), więc cała scena pod nim jest wyłączona (inert).
+  // Formularz, symulacja sprawdzenia i przejście do aplikacji są w logowanie.js.
   function showEntry() {
     gate = 'entry';
     setInert(true);
     const en = $('#entry');
     en.hidden = false;
-    underProtoBar(en);
-    en.querySelector('.login-in').scrollTop = 0;
-    inviteIn(en);
+    $('.stage').setAttribute('inert', '');
+    if (A.signin) A.signin.show(en);
     setTimeout(() => { const h = $('#entry-h'); if (h && gate === 'entry') h.focus({ preventScroll: true }); }, 30);
   }
-
-  /*
-   * Scena powitalna: dokument i termin raz wysuwają się z otwartej koperty, gdy po animacji startowej znak osiada
-   * w nagłówku. Bez pętli; przy ograniczonym ruchu od razu stan końcowy. Termin to ten sam co w sprawie OC.
-   */
-  function inviteIn(en) {
-    const oc = A.todo.find((t) => t.id === 'oc');
-    const n = en.querySelector('.inv-case-n');
-    if (n && oc && oc.due) n.textContent = 'za ' + T.dni(T.inDays(oc.due));
-    if (A.reducedMotion()) return;
-    const ease = 'cubic-bezier(.2,.8,.2,1)';
-    const rise = (sel, from, to, delay) => {
-      const el = en.querySelector(sel);
-      if (el) el.animate([{ transform: from }, { transform: to }], { duration: 560, delay: delay, easing: ease, fill: 'backwards' });
-    };
-    rise('.inv-doc', 'translateY(46%) rotate(-2deg)', 'rotate(-6deg)', 200);
-    rise('.inv-case', 'translateY(58%) rotate(1deg)', 'rotate(5deg)', 290);
-  }
+  const hideEntry = () => { $('#entry').hidden = true; $('.stage').removeAttribute('inert'); if (A.signin) A.signin.reset(); };
+  A.gate = { enter: (o) => enterApp(o), showEntry: () => showEntry(), hideEntry: () => hideEntry(), is: () => gate };
 
   function showLogin() {
     gate = 'login';
     setInert(true);
-    $('#entry').hidden = true;
+    hideEntry();
     const l = $('#login');
     l.hidden = false;
     underProtoBar(l);
@@ -2377,9 +2369,10 @@
     opts = opts || {};
     setSess({ splash: 1, profile: 'tomasz' });
     const fromLogin = gate === 'login';
+    if (fromLogin && !opts.instant) A.justEntered = true; // pierwszy Start po wejściu: kaskada treści (centrum.js)
     if (gate === 'splash') Splash.cancel();
     gate = null;
-    $('#entry').hidden = true;
+    if (!opts.keepEntry) hideEntry();
     const l = $('#login');
     if (!l.hidden && fromLogin && !A.reducedMotion() && !opts.instant) {
       l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).finished.then(() => { l.hidden = true; }, () => { l.hidden = true; });
@@ -2655,6 +2648,8 @@
         saveSettings(); render();
         const b = document.querySelector('[data-act="doc-view"][data-v="' + settings.docView + '"]');
         if (b) b.focus();
+        // Zmiana widoku: wiersze listy albo karuzela pojawiają się kaskadowo, żeby było widać, co się zmieniło.
+        if (A.ui) A.ui.stagger(document.querySelectorAll(settings.docView === 'list' ? '.screen.docs .doc-list > li' : '.screen.docs .docs-host'), { y: 8, step: 30 });
         A.announce(settings.docView === 'list' ? 'Widok listy dokumentów' : 'Widok kart dokumentów');
         break;
       }

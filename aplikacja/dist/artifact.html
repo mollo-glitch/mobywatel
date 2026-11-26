@@ -1157,6 +1157,13 @@ button.row:active { background: var(--neutral-soft); }
 /* Spinka 2.0: komponenty modułów. Kolory wyłącznie z tokenów (styles.css), ruch z tokenów niżej.
    Krótkie interakcje 150–250 ms, panele 250–400 ms, tylko transform i opacity; przy ograniczonym ruchu bez ruchu. */
 :root { --t-fast: 180ms; --t-panel: 320ms; --ease-out: cubic-bezier(.2, .8, .2, 1); --r-card: 20px; --r-ctl: 14px; }
+/* Sprężyna bez wyraźnego odbicia (SwiftUI spring 0.35 s, tłumienie 0.88, przeliczona na krzywą linear(); patrz
+   research/notatki/Ruch i interfejs/ruch.md). Dla elementów, które „jadą” na nowe miejsce: wskaźnik zakładki,
+   przełącznik widoku. Przeglądarki bez linear() biorą zwykłą krzywą wyjścia. */
+:root { --ease-spring: cubic-bezier(.22, 1, .36, 1); --t-spring: 480ms; }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --ease-spring: linear(0, 0.122, 0.345, 0.552, 0.72, 0.837, 0.913, 0.957, 0.981, 0.994, 1, 1.002, 1.002, 1.002, 1.001, 1.001, 1); }
+}
 .reduce-motion { --t-fast: 0ms; --t-panel: 0ms; }
 
 /* ---------- drobne elementy ---------- */
@@ -1587,6 +1594,159 @@ textarea.s2-input { min-height: 96px; resize: vertical; }
 .reduce-motion .pbar-fill, .reduce-motion .s2-tile, .reduce-motion .s2-proc, .reduce-motion .s2-chip, .reduce-motion .s2-verify li, .reduce-motion .s2-verify-ic, .reduce-motion .s2-why-btn .ic { transition: none !important; }
 .reduce-motion .s2-check.play circle, .reduce-motion .s2-check.play path { animation: none; stroke-dashoffset: 0; }
 .reduce-motion .s2-typing .dots i { animation: none; }
+
+/* ---------- Logowanie do prototypu (#entry) ----------
+   Pełny ekran poza ramką telefonu. Lewa strona: ciemny grafit (jak papier zabezpieczony), rozeta z druku
+   zabezpieczającego, nagłówek i przykład sprawy. Prawa: jasna powierzchnia z formularzem, bez karty na gradiencie.
+   Na telefonie jedna kolumna: krótki pas z nagłówkiem, pod nim formularz. Czerwień tylko w przycisku i pasku prototypu. */
+.signin { --si-ink: #0E1524; --si-ink-2: #162036; --si-line: rgba(255, 255, 255, .09); --si-text: #FFFFFF; --si-muted: #B7C0D1;
+  position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); }
+.si-proto { flex: none; margin: 0; padding: 6px 16px; background: var(--accent); color: var(--accent-ink); font-size: .8125rem; line-height: 1.35; text-align: center; }
+.si-grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
+.si-art { position: relative; overflow: hidden; background: var(--si-ink); color: var(--si-text); padding: 22px var(--gutter-r) 40px var(--gutter-l); isolation: isolate; }
+.si-rosette { position: absolute; z-index: -1; width: 560px; height: 560px; right: -260px; top: -180px; fill: none; stroke: var(--si-line); stroke-width: 1; stroke-dasharray: 1; }
+.si-rosette .si-ros-accent { stroke: rgba(220, 20, 60, .45); }
+.si-art-in { position: relative; display: flex; flex-direction: column; gap: 14px; max-width: 34rem; }
+.si-brand { display: flex; align-items: center; gap: 10px; margin: 0; }
+.si-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: #FFFFFF; color: var(--ink); flex: none; }
+.si-mark svg { max-width: 34px; max-height: 34px; }
+.si-name { font-family: var(--font-spinka); font-size: 1.5rem; font-weight: 600; letter-spacing: .01em; }
+.si-tag { padding: 2px 8px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 6px; font-size: .75rem; font-weight: 700; color: var(--si-muted); }
+.si-art h1 { font-family: var(--font-head); font-size: clamp(1.75rem, 7.4vw, 2.25rem); line-height: 1.08; letter-spacing: -.02em; font-weight: 700; margin-top: 6px; }
+.si-lead { color: var(--si-muted); font-size: 1rem; line-height: 1.5; max-width: 32em; }
+.si-thread, .si-facts { display: none; }
+.si-panel { position: relative; margin-top: -18px; border-radius: 20px 20px 0 0; background: var(--surface); padding: 24px var(--gutter-r) 32px var(--gutter-l); }
+.si-card { width: 100%; max-width: 26rem; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.si-card h2 { font-family: var(--font-head); font-size: 1.5rem; line-height: 1.2; }
+.si-sub { color: var(--muted); font-size: .9375rem; }
+.si-sub b { color: var(--ink); }
+.si-demo { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: end; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border-left: 3px solid var(--info); font-size: .9375rem; }
+.si-demo-k { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: .8125rem; color: var(--info); }
+.si-demo dl { display: grid; gap: 2px; margin: 0; }
+.si-demo dl div { display: flex; gap: 8px; }
+.si-demo dt { min-width: 3.5em; color: var(--muted); }
+.si-demo dd { font-weight: 700; overflow-wrap: anywhere; }
+.si-fill { min-height: 44px; white-space: nowrap; }
+.si-demo.hint { border-left-color: var(--accent); }
+.si-errsum { padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--danger); background: var(--danger-soft); outline-offset: 2px; }
+.si-errsum-h { display: flex; gap: 8px; align-items: center; font-weight: 800; color: var(--danger); }
+.si-errsum ul { margin: 6px 0 0 28px; list-style: disc; }
+.si-errsum a { color: var(--danger); font-weight: 700; text-underline-offset: 3px; }
+.si-form { display: flex; flex-direction: column; gap: 14px; }
+.si-field label { display: block; margin-bottom: 6px; font-weight: 700; font-size: .9375rem; }
+.si-input { position: relative; display: flex; align-items: center; min-height: 54px; border: 1.5px solid #9AA3B5; border-radius: 12px; background: var(--surface);
+  transition: border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
+.si-input:hover { border-color: var(--muted); }
+.si-input:focus-within { border-color: var(--focus); box-shadow: 0 0 0 4px rgba(29, 78, 158, .16); }
+.si-in-ic { width: 44px; flex: none; display: grid; place-items: center; color: var(--muted); transition: color var(--t-fast); }
+.si-input:focus-within .si-in-ic { color: var(--focus); }
+.si-input input { flex: 1; min-width: 0; min-height: 52px; border: 0; padding: 0 12px 0 0; background: transparent; font-size: 1.0625rem; color: var(--ink); outline: none; }
+.si-input input[readonly] { color: var(--muted); }
+.si-eye { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 10px; margin-right: 3px; color: var(--muted); }
+.si-eye:hover { color: var(--ink); background: var(--surface-2); }
+.si-eye:focus-visible { outline-offset: -3px; }
+.si-eye .si-eye-off, .si-eye[aria-pressed="true"] .si-eye-on { display: none; }
+.si-eye[aria-pressed="true"] .si-eye-off { display: grid; }
+.si-eye-on, .si-eye-off { display: grid; transition: transform var(--t-fast) var(--ease-out); }
+.si-eye:active .si-eye-on, .si-eye:active .si-eye-off { transform: scale(.88); }
+.si-field.bad .si-input { border-color: var(--danger); }
+.si-field.bad .si-input:focus-within { box-shadow: 0 0 0 4px rgba(163, 18, 42, .16); }
+.si-field.fixed .si-input { border-color: var(--ok); }
+.si-err, .si-caps { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: .9375rem; font-weight: 700; color: var(--danger); }
+.si-err .ic, .si-caps .ic { flex: none; margin-top: 2px; }
+.si-caps { color: var(--warn); }
+.si-submit { position: relative; min-height: 54px; overflow: hidden; transition: background-color var(--t-panel) var(--ease-out), filter .12s; }
+.si-sub-t { transition: opacity var(--t-fast), transform var(--t-fast) var(--ease-out); }
+.si-spin, .si-ok { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity var(--t-fast); }
+.si-spin::before { content: ""; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .35); border-top-color: #FFFFFF; animation: spin .8s linear infinite; }
+.si-ok svg { fill: none; stroke: #FFFFFF; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
+.is-busy .si-sub-t, .si-submit.is-ok .si-sub-t { opacity: 0; transform: translateY(-6px); }
+.is-busy .si-spin { opacity: 1; }
+.si-submit.is-ok { background: var(--ok); border-color: var(--ok); }
+.si-submit.is-ok .si-spin { opacity: 0; }
+.si-submit.is-ok .si-ok { opacity: 1; }
+.si-submit.is-ok .si-ok svg { animation: draw-check .32s .05s var(--ease-out) forwards; }
+.si-submit[aria-disabled="true"] { cursor: progress; opacity: 1; filter: none; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.si-submit.is-ok[aria-disabled="true"] { background: var(--ok); border-color: var(--ok); }
+.si-status { min-height: 1.4em; color: var(--muted); font-size: .9375rem; text-align: center; }
+.si-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .875rem; }
+.si-or::before, .si-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.signin .entry-how { margin-top: 2px; }
+.signin .foot-note { color: var(--muted); font-size: .8125rem; }
+
+@media (min-width: 980px) and (min-height: 600px) {
+  .si-grid { grid-template-columns: minmax(0, 1.12fr) minmax(420px, 1fr); }
+  .si-art { padding: 48px clamp(40px, 5vw, 80px); display: flex; flex-direction: column; justify-content: center; }
+  .si-rosette { width: 980px; height: 980px; right: -420px; top: auto; bottom: -430px; }
+  .si-art-in { gap: 20px; }
+  .si-art h1 { font-size: clamp(2.6rem, 3.9vw, 3.6rem); }
+  .si-lead { font-size: 1.125rem; }
+  .si-thread { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 0; padding: 0 0 0 18px; position: relative; max-width: 26rem; }
+  .si-thread::before { content: ""; position: absolute; left: 5px; top: 22px; bottom: 22px; width: 1.5px; background: rgba(255, 255, 255, .18); }
+  .si-step { position: relative; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--si-ink-2); border: 1px solid var(--si-line); }
+  .si-step::before { content: ""; position: absolute; left: -17px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--si-ink); border: 1.5px solid rgba(255, 255, 255, .45); }
+  .si-step > span:last-child { display: flex; flex-direction: column; }
+  .si-step b { font-size: .8125rem; font-weight: 700; color: var(--si-muted); }
+  .si-step b + span { font-weight: 700; }
+  .si-step-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; background: rgba(255, 255, 255, .07); color: var(--si-muted); }
+  .si-step.si-next { border-color: rgba(220, 20, 60, .55); }
+  .si-step.si-next::before { background: var(--brand-red); border-color: var(--brand-red); }
+  .si-step.si-next .si-step-ic { background: var(--brand-red); color: #FFFFFF; }
+  .si-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; color: var(--si-muted); font-size: .875rem; }
+  .si-facts li { display: flex; align-items: center; gap: 6px; }
+  .si-panel { margin: 0; border-radius: 0; display: flex; align-items: center; padding: 48px clamp(32px, 4vw, 64px); }
+  .si-card { gap: 16px; }
+  .si-card h2 { font-size: 1.75rem; }
+}
+@media (max-width: 979px), (max-height: 599px) { .si-demo { grid-template-columns: 1fr; } .si-fill { justify-self: start; min-height: 40px; margin: -4px 0 -6px; } }
+
+.wysoki-kontrast .signin, .wysoki-kontrast .si-panel { background: #000; color: #FFF; }
+.wysoki-kontrast .si-art { --si-ink: #000; --si-ink-2: #000; --si-muted: #FFF; --si-line: rgba(255, 255, 255, .3); border-bottom: 2px solid #FFF; }
+.wysoki-kontrast .si-input, .wysoki-kontrast .si-demo, .wysoki-kontrast .si-errsum, .wysoki-kontrast .si-step { background: #000; border: 2px solid #FFF; }
+.wysoki-kontrast .si-mark { background: #000; border: 2px solid #FFF; color: #FFF; }
+.reduce-motion .si-input, .reduce-motion .si-in-ic, .reduce-motion .si-sub-t, .reduce-motion .si-spin, .reduce-motion .si-ok, .reduce-motion .si-submit { transition: none !important; }
+.reduce-motion .si-submit.is-ok .si-ok svg { animation: none; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .si-input, .si-in-ic, .si-sub-t, .si-spin, .si-ok, .si-submit { transition: none !important; }
+  .si-submit.is-ok .si-ok svg { animation: none; stroke-dashoffset: 0; }
+  .si-spin::before { animation-duration: 1.6s; }
+}
+
+/* ---------- Mikrointerakcje (runda ruchu) ----------
+   Najedzenie myszą tylko na urządzeniach z kursorem; wciśnięcie: skala i kolor w 120 ms; nic nie rusza się samo. */
+@media (hover: hover) and (pointer: fine) {
+  button.row .row-go, .s2-proc .row-go { transition: transform var(--t-fast) var(--ease-out); }
+  button.row:hover .row-go { transform: translateX(3px); }
+  .s2-quick .s2-tile:hover { border-color: var(--muted); }
+  .s2-tile:hover .s2-tile-ic { background: var(--accent-soft); color: var(--accent-text); }
+  .s2-tile-ic { transition: background-color var(--t-fast), color var(--t-fast); }
+  .s2-attn-item { transition: box-shadow var(--t-fast) var(--ease-out); }
+  .s2-attn-item:hover { box-shadow: 0 1px 2px rgba(19, 26, 42, .06), 0 10px 28px -12px rgba(19, 26, 42, .28); }
+  .dv-opt:not([aria-pressed="true"]):hover { color: var(--ink); }
+  .s2-case { transition: box-shadow var(--t-fast) var(--ease-out); }
+  .s2-case:hover { box-shadow: 0 1px 2px rgba(19, 26, 42, .06), 0 10px 28px -12px rgba(19, 26, 42, .28); }
+}
+.s2-svc:active { background: var(--neutral-soft); }
+.s2-svc:active .row-ic { transform: scale(.94); }
+.s2-svc .row-ic { transition: transform .12s var(--ease-out); }
+/* Wyszukiwarka: ikona lupy podnosi się i zmienia kolor przy fokusie (stan pola widać nie tylko po ramce). */
+.s2-search > .ic { color: var(--muted); transition: transform var(--t-fast) var(--ease-out), color var(--t-fast); }
+.s2-search:focus-within > .ic { color: var(--focus); transform: scale(1.1); }
+/* Przełącznik widoku dokumentów: zaznaczenie przesuwa się między „Karty” i „Lista” (jeden element, transform). */
+.dv-switch { position: relative; isolation: isolate; }
+.dv-switch::before { content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9px; background: var(--surface); box-shadow: 0 1px 2px rgba(19, 26, 42, .12); transition: transform var(--t-spring) var(--ease-spring); }
+.dv-switch:has(.dv-opt[data-v="list"][aria-pressed="true"])::before { transform: translateX(100%); }
+.dv-opt { flex: 1; justify-content: center; transition: color var(--t-fast); }
+.dv-opt[aria-pressed="true"] { background: transparent; box-shadow: none; }
+.wysoki-kontrast .dv-switch::before { background: #FFE600; }
+.reduce-motion .dv-switch::before, .reduce-motion .s2-search > .ic, .reduce-motion .s2-svc .row-ic, .reduce-motion button.row .row-go { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .dv-switch::before, .s2-search > .ic, .s2-svc .row-ic, button.row .row-go, .s2-attn-item, .s2-case { transition: none !important; }
+  .s2-search:focus-within > .ic { transform: none; }
+}
+
+/* Wskaźnik zakładki jedzie na sprężynie (dotąd 260 ms krzywej wyjścia). */
+.tabbar.ind-anim .tab-ind { transition: transform var(--t-spring) var(--ease-spring), width var(--t-spring) var(--ease-spring); }
 </style>
 <svg class="godlo-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden"><defs>
 <linearGradient id="paint0_linear_2282_125799" x1="13.7107" y1="15.389" x2="16.8438" y2="17.8582" gradientUnits="userSpaceOnUse">
@@ -1690,66 +1850,7 @@ textarea.s2-input { min-height: 96px; resize: vertical; }
         <button type="button" class="sp-skip" data-act="skip-splash">Pomiń</button>
       </section>
 
-      <!-- Ekrany wejścia są głównym obszarem strony, gdy aplikacja pod nimi jest wyłączona (inert): role="main". -->
-      <section class="gate login entry" id="entry" hidden role="main" aria-labelledby="entry-h">
-        <!-- Ten sam nagłówek co w aplikacji: znak w tym samym miejscu, w które „osiada” animacja startowa. -->
-        <header class="topbar gate-top"><span class="brand"><span class="brand-mark" aria-hidden="true"><svg class="godlo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#godlo"/></svg></span><span class="brand-name">mObywatel</span><span class="brand-pill">prototyp</span></span></header>
-        <div class="login-in">
-          <!-- Scena powitalna: otwarta koperta z pieczęcią (jak sprawy w aplikacji), z której wysuwają się dokument i termin.
-               Ozdobna; to samo mówią nagłówek i opis pod nią. -->
-          <div class="inv" aria-hidden="true">
-            <div class="inv-back"></div>
-            <svg class="inv-flap" viewBox="0 0 100 40" preserveAspectRatio="none" focusable="false"><path d="M0 40 L50 0 L100 40 Z"/></svg>
-            <div class="inv-doc">
-              <span class="inv-doc-k">Tożsamość</span>
-              <span class="inv-doc-n">Dowód osobisty</span>
-              <span class="inv-doc-ic"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM8.5 9a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5.25 16c.6-1.3 1.8-2 3.25-2s2.65.7 3.25 2M14.5 10h4M14.5 13h3" vector-effect="non-scaling-stroke"/></svg></span>
-            </div>
-            <div class="inv-case sig">
-              <span class="inv-case-k">Do załatwienia</span>
-              <span class="inv-case-t">Kończy się OC</span>
-              <span class="inv-case-n">za 9 dni</span>
-            </div>
-            <div class="inv-front">
-              <span class="inv-seal"><svg class="godlo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#godlo"/></svg></span>
-              <span class="inv-stamp"><b>Prototyp</b><span>dane fikcyjne</span></span>
-            </div>
-          </div>
-          <div class="ent-head">
-            <h1 id="entry-h" tabindex="-1">Twoje sprawy w&nbsp;jednym miejscu</h1>
-            <p class="lead">To demonstracja: wchodzisz jako osoba fikcyjna. Niczego nie wpisujesz i&nbsp;nic nie jest wysyłane.</p>
-          </div>
-          <div class="ent-real">
-            <p class="ent-real-k">Prawdziwe logowanie ma dwa etapy</p>
-            <ol class="ent-two">
-              <li><span class="ent-n" aria-hidden="true">1</span><span><b>Pierwszy raz</b> potwierdzasz tożsamość</span></li>
-              <li><span class="ent-n" aria-hidden="true">2</span><span><b>Potem</b> hasło, odcisk palca lub twarz</span></li>
-            </ol>
-          </div>
-          <details class="gloss entry-how">
-            <summary>Jak wygląda prawdziwe logowanie?</summary>
-            <div class="entry-how-in">
-              <p class="entry-how-lead">Opis uproszczony; szczegóły zależą od usługi, banku i telefonu. Prototyp nie łączy się z żadnym z tych sposobów.</p>
-              <h2>Pierwsze potwierdzenie tożsamości</h2>
-              <ul class="methods">
-                <li><span class="m-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6.5h18v11H3zM3 10h18M6.5 14.5h4" vector-effect="non-scaling-stroke"/></svg></span><span><b>Bankowość elektroniczna</b><span>Logujesz się w swoim banku, a bank potwierdza, kim jesteś. Działa w bankach, które to oferują.</span></span></li>
-                <li><span class="m-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM8.5 9a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5.25 16c.6-1.3 1.8-2 3.25-2s2.65.7 3.25 2M14.5 10h4M14.5 13h3" vector-effect="non-scaling-stroke"/></svg></span><span><b>e-dowód</b><span>Przykładasz dowód osobisty z warstwą elektroniczną do telefonu z NFC. Podajesz numer CAN z dowodu i kod PIN.</span></span></li>
-                <li><span class="m-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.25l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5v-5.5zM8.75 12l2.25 2.25 4.25-4.5" vector-effect="non-scaling-stroke"/></svg></span><span><b>Profil Zaufany</b><span>Logujesz się danymi do swojego Profilu Zaufanego.</span></span></li>
-              </ul>
-              <h2>Gdy aplikacja jest już aktywna</h2>
-              <ul class="methods">
-                <li><span class="m-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3.5h3l1.5 4-2 1.25a10 10 0 0 0 6.25 6.25L16.5 13l4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" vector-effect="non-scaling-stroke"/></svg></span><span><b>Potwierdzenie w aplikacji lub kodem QR</b><span>Logując się do serwisu urzędu, np. na komputerze, skanujesz telefonem kod QR albo potwierdzasz logowanie w aplikacji.</span></span></li>
-              </ul>
-            </div>
-          </details>
-          <p class="foot-note">To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. To koncepcja na mObywatel Challenge z fikcyjnymi danymi.</p>
-        </div>
-        <!-- Stopka z przyciskiem poza przewijaną treścią (jak dolny pasek aplikacji): zawsze pod ręką i niczego nie zasłania. -->
-        <div class="entry-cta">
-          <button type="button" class="btn primary wide" data-act="entry-demo">Wejdź do demonstracji<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" vector-effect="non-scaling-stroke"/></svg></button>
-        </div>
-      </section>
-
+      <!-- Wybór osoby demonstracyjnej (po „Wejdź bez logowania”) jest głównym obszarem strony, gdy aplikacja pod nim jest wyłączona (inert). -->
       <section class="gate login" id="login" hidden role="main" aria-labelledby="login-h">
         <header class="topbar gate-top"><span class="brand"><span class="brand-mark" aria-hidden="true"><svg class="godlo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#godlo"/></svg></span><span class="brand-name">mObywatel</span><span class="brand-pill">prototyp</span></span></header>
         <div class="login-in">
@@ -1809,6 +1910,81 @@ textarea.s2-input { min-height: 96px; resize: vertical; }
     </div>
   </aside>
 </div>
+<!--
+  Logowanie do prototypu: pełny ekran (na komputerze dwie kolumny, na telefonie jedna). Bez godła i bez napisu
+  „mObywatel”: formularz z hasłem nie może wyglądać jak strona administracji (to wzorzec podszywania się).
+  Konto jest wyłącznie demonstracyjne; nic nie jest wysyłane ani zapisywane, wpisane wartości są czyszczone.
+-->
+<section class="gate entry signin" id="entry" hidden role="main" aria-labelledby="entry-h">
+  <p class="si-proto"><strong>Prototyp</strong><span> · dane fikcyjne · nic nie jest wysyłane · to nie jest usługa administracji publicznej</span></p>
+  <div class="si-grid">
+    <div class="si-art">
+      <svg class="si-rosette" aria-hidden="true" focusable="false"></svg>
+      <div class="si-art-in">
+        <p class="si-brand"><span class="si-mark" aria-hidden="true"></span><span class="si-name">Spinka</span><span class="si-tag">prototyp konkursowy</span></p>
+        <h1 id="entry-h" tabindex="-1">Każda sprawa ma następny krok.</h1>
+        <p class="si-lead">Pisma, terminy, płatności i dokumenty w jednym miejscu, ułożone według tego, co ma skutki. Spinka tłumaczy, podpowiada i niczego nie robi bez Twojej zgody.</p>
+        <ol class="si-thread" aria-label="Przykład sprawy w prototypie">
+          <li class="si-step"><span class="si-step-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 6.5h17v11a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1zM3.75 7 12 13.25 20.25 7" vector-effect="non-scaling-stroke"/></svg></span><span><b>Pismo z urzędu</b><span>Wezwanie do złożenia wyjaśnień</span></span></li>
+          <li class="si-step"><span class="si-step-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 7.5V12l3 2" vector-effect="non-scaling-stroke"/></svg></span><span><b>Termin</b><span>7 listopada, za 12 dni</span></span></li>
+          <li class="si-step si-next"><span class="si-step-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" vector-effect="non-scaling-stroke"/></svg></span><span><b>Następny krok</b><span>Odpowiedz z załącznikiem</span></span></li>
+        </ol>
+        <ul class="si-facts">
+          <li><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.25l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5v-5.5zM8.75 12l2.25 2.25 4.25-4.5" vector-effect="non-scaling-stroke"/></svg><span>Dane fikcyjne</span></li>
+          <li><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 10.5h12v9.5H6zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" vector-effect="non-scaling-stroke"/></svg><span>Nic nie wychodzi z przeglądarki</span></li>
+          <li><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11.5V5a1.5 1.5 0 0 1 3 0v6.5M14 11.5V7a1.5 1.5 0 0 1 3 0v7.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L3.6 15.6a1.5 1.5 0 0 1 2.2-2l2.2 2" vector-effect="non-scaling-stroke"/></svg><span>Decyzje podejmujesz Ty</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="si-panel">
+      <div class="si-card">
+        <h2 id="si-h">Zaloguj się do prototypu</h2>
+        <p class="si-sub">Konto demonstracyjne. <b>Nie wpisuj prawdziwego adresu ani hasła.</b></p>
+        <div class="si-demo" id="si-demo">
+          <p class="si-demo-k"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.5 10.5a4 4 0 1 1 5 3.9L13.5 15h-2v2h-2v2H6.5v-3l5.1-5.1M8.5 9.5h.01" vector-effect="non-scaling-stroke"/></svg>Dane konta demonstracyjnego</p>
+          <dl><div><dt>E-mail</dt><dd class="mono">demo@spinka.example</dd></div><div><dt>Hasło</dt><dd class="mono">Spinka-2026</dd></div></dl>
+          <button type="button" class="btn-text si-fill" data-act="si-fill">Wpisz za mnie</button>
+        </div>
+        <div class="si-errsum" id="si-errsum" role="alert" tabindex="-1" hidden></div>
+        <form class="si-form" id="si-form" novalidate autocomplete="off">
+          <div class="si-field" data-f="email">
+            <label for="si-email">E-mail</label>
+            <div class="si-input"><span class="si-in-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 6.5h17v11a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1zM3.75 7 12 13.25 20.25 7" vector-effect="non-scaling-stroke"/></svg></span><input id="si-email" name="si-konto" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="si-email-err"></div>
+            <p class="si-err" id="si-email-err" hidden></p>
+          </div>
+          <div class="si-field" data-f="pass">
+            <label for="si-pass">Hasło</label>
+            <div class="si-input"><span class="si-in-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 10.5h12v9.5H6zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" vector-effect="non-scaling-stroke"/></svg></span><input id="si-pass" name="si-haslo" type="password" autocomplete="off" aria-describedby="si-caps si-pass-err">
+              <button type="button" class="si-eye" data-act="si-eye" aria-pressed="false" aria-controls="si-pass"><span class="si-eye-on"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.25a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5z" vector-effect="non-scaling-stroke"/></svg></span><span class="si-eye-off"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.25a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5zM4 4l16 16" vector-effect="non-scaling-stroke"/></svg></span><span class="sr-only">Pokaż hasło</span></button></div>
+            <p class="si-caps" id="si-caps" hidden><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4 21 19.5H3zM12 10v4.25M12 17h.01" vector-effect="non-scaling-stroke"/></svg>Włączony Caps Lock</p>
+            <p class="si-err" id="si-pass-err" hidden></p>
+          </div>
+          <button type="submit" class="btn primary wide si-submit"><span class="si-sub-t">Zaloguj się</span><span class="si-spin" aria-hidden="true"></span><span class="si-ok" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+          <p class="si-status" id="si-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="si-or" aria-hidden="true"><span>albo</span></div>
+        <button type="button" class="btn secondary wide" data-act="entry-demo">Wejdź jako osoba demonstracyjna</button>
+        <details class="gloss entry-how">
+            <summary>Jak wygląda prawdziwe logowanie?</summary>
+            <div class="entry-how-in">
+              <p class="entry-how-lead">Opis uproszczony; szczegóły zależą od usługi, banku i telefonu. Prototyp nie łączy się z żadnym z tych sposobów.</p>
+              <h2>Pierwsze potwierdzenie tożsamości</h2>
+              <ul class="methods">
+                <li><span class="m-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6.5h18v11H3zM3 10h18M6.5 14.5h4" vector-effect="non-scaling-stroke"/></svg></span><span><b>Bankowość elektroniczna</b><span>Logujesz się w swoim banku, a bank potwierdza, kim jesteś. Działa w bankach, które to oferują.</span></span></li>
+                <li><span class="m-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 5.5h17a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM8.5 9a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5.25 16c.6-1.3 1.8-2 3.25-2s2.65.7 3.25 2M14.5 10h4M14.5 13h3" vector-effect="non-scaling-stroke"/></svg></span><span><b>e-dowód</b><span>Przykładasz dowód osobisty z warstwą elektroniczną do telefonu z NFC. Podajesz numer CAN z dowodu i kod PIN.</span></span></li>
+                <li><span class="m-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.25l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5v-5.5zM8.75 12l2.25 2.25 4.25-4.5" vector-effect="non-scaling-stroke"/></svg></span><span><b>Profil Zaufany</b><span>Logujesz się danymi do swojego Profilu Zaufanego.</span></span></li>
+              </ul>
+              <h2>Gdy aplikacja jest już aktywna</h2>
+              <ul class="methods">
+                <li><span class="m-ic" aria-hidden="true"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3.5h3l1.5 4-2 1.25a10 10 0 0 0 6.25 6.25L16.5 13l4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" vector-effect="non-scaling-stroke"/></svg></span><span><b>Potwierdzenie w aplikacji lub kodem QR</b><span>Logując się do serwisu urzędu, np. na komputerze, skanujesz telefonem kod QR albo potwierdzasz logowanie w aplikacji.</span></span></li>
+              </ul>
+            </div>
+          </details>
+        <p class="foot-note">Logowanie jest symulacją: sprawdza tylko konto demonstracyjne w tej przeglądarce. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej, tylko koncepcja na mObywatel Challenge z fikcyjnymi danymi.</p>
+      </div>
+    </div>
+  </div>
+</section>
 <div class="sr-only" id="announce" aria-live="polite"></div>
 <script>
 /* marka.js */
@@ -2909,7 +3085,10 @@ A.kontekstSeed = {"dzis":"2026-10-26","dzis_slownie":"poniedziałek, 26 paździe
       burst++;
       cancelAnimationFrame(burstFrame);
       burstFrame = requestAnimationFrame(() => { burst = 0; });
-      node.animate([{ opacity: node.classList.contains('typing') ? 0 : 0.4, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, delay: delay, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+      // Twoja wiadomość wsuwa się od prawej (od strony pola), odpowiedź Spinki od dołu; „pisze…” tylko się pojawia.
+      const me = node.classList.contains('me');
+      const from = node.classList.contains('typing') ? 'none' : me ? 'translate(10px, 2px) scale(.98)' : 'translateY(6px)';
+      node.animate([{ opacity: node.classList.contains('typing') ? 0 : 0.4, transform: from, transformOrigin: me ? '100% 100%' : '0 100%' }, { opacity: 1, transform: 'none', transformOrigin: me ? '100% 100%' : '0 100%' }], { duration: me ? 200 : 220, delay: delay, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
     }
     reveal(node);
     return node;
@@ -4295,6 +4474,17 @@ window.APP = window.APP || {};
   U.animate = (el, frames, ms, opts) => (el && el.animate && !A.reducedMotion()
     ? el.animate(frames, Object.assign({ duration: ms || U.MOTION.fast, easing: U.MOTION.ease }, opts || {}))
     : null);
+  // Kaskada: elementy pojawiają się po kolei (krótki odstęp, mały ruch w górę). Tylko widoczne elementy, najwyżej `max`
+  // (dalsze bez opóźnienia), żeby długie listy nie „ciągnęły się”. Przy ograniczonym ruchu nic się nie dzieje.
+  U.stagger = (nodes, o) => {
+    o = Object.assign({ y: 10, ms: 260, step: 35, delay: 0, max: 8 }, o || {});
+    let k = 0;
+    Array.from(nodes || []).forEach((n) => {
+      if (!n.getClientRects().length) return;
+      U.animate(n, [{ opacity: 0, transform: 'translateY(' + o.y + 'px)' }, { opacity: 1, transform: 'none' }], o.ms, { delay: o.delay + Math.min(k, o.max) * o.step, fill: 'backwards' });
+      k++;
+    });
+  };
 
   /* ---------- drobne elementy ---------- */
 
@@ -5455,8 +5645,11 @@ window.APP = window.APP || {};
     swap(m, old, view, tabSwitch ? (TABS.indexOf(r.name) > TABS.indexOf(shown.name) ? 1 : -1) : moving && hint === 'push' ? 1 : moving && hint === 'pop' ? -1 : 0);
     renderTopbar(r);
     const curTab = TABS.includes(r.name) ? r.name : stack[0].name;
+    const prevTab = document.querySelector('.tab.on');
     document.querySelectorAll('.tab').forEach((t) => {
       const on = t.dataset.tab === curTab;
+      // Nowo wybrana zakładka: ikona krótko rośnie do pełnego rozmiaru (220 ms), wskaźnik przesuwa się osobno (Ind).
+      if (on && prevTab && prevTab !== t && A.ui) A.ui.animate(t.querySelector('.tab-ic'), [{ transform: 'scale(.86)' }, { transform: 'none' }], 220);
       t.classList.toggle('on', on);
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
@@ -5700,12 +5893,16 @@ window.APP = window.APP || {};
     refreshBadges();
   }
 
+  let lastBadge = null;
   function refreshBadges() {
     const n = A.newCount();
     const btn = document.getElementById('env-btn');
     if (btn) {
       btn.setAttribute('aria-label', 'Powiadomienia' + (n ? ', ' + plural(n, 'nowe', 'nowe', 'nowych') : ', brak nowych'));
       const b = btn.querySelector('.badge');
+      // Nowa liczba: odznaka krótko „podskakuje” (raz, 220 ms), żeby było widać zmianę; bez pętli.
+      if (n && lastBadge !== null && n !== lastBadge && A.ui) A.ui.animate(b, [{ transform: 'scale(.55)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'none' }], 240);
+      lastBadge = n;
       b.textContent = n;
       b.hidden = !n;
     }
@@ -7087,39 +7284,24 @@ window.APP = window.APP || {};
   const underProtoBar = (el) => { el.style.top = $('.proto-bar').offsetHeight + 'px'; };
 
   // Demonstracyjne wejście: opis prawdziwego logowania i droga do demonstracji bez wpisywania danych.
+  // Logowanie do prototypu zajmuje cały ekran (poza ramką telefonu), więc cała scena pod nim jest wyłączona (inert).
+  // Formularz, symulacja sprawdzenia i przejście do aplikacji są w logowanie.js.
   function showEntry() {
     gate = 'entry';
     setInert(true);
     const en = $('#entry');
     en.hidden = false;
-    underProtoBar(en);
-    en.querySelector('.login-in').scrollTop = 0;
-    inviteIn(en);
+    $('.stage').setAttribute('inert', '');
+    if (A.signin) A.signin.show(en);
     setTimeout(() => { const h = $('#entry-h'); if (h && gate === 'entry') h.focus({ preventScroll: true }); }, 30);
   }
-
-  /*
-   * Scena powitalna: dokument i termin raz wysuwają się z otwartej koperty, gdy po animacji startowej znak osiada
-   * w nagłówku. Bez pętli; przy ograniczonym ruchu od razu stan końcowy. Termin to ten sam co w sprawie OC.
-   */
-  function inviteIn(en) {
-    const oc = A.todo.find((t) => t.id === 'oc');
-    const n = en.querySelector('.inv-case-n');
-    if (n && oc && oc.due) n.textContent = 'za ' + T.dni(T.inDays(oc.due));
-    if (A.reducedMotion()) return;
-    const ease = 'cubic-bezier(.2,.8,.2,1)';
-    const rise = (sel, from, to, delay) => {
-      const el = en.querySelector(sel);
-      if (el) el.animate([{ transform: from }, { transform: to }], { duration: 560, delay: delay, easing: ease, fill: 'backwards' });
-    };
-    rise('.inv-doc', 'translateY(46%) rotate(-2deg)', 'rotate(-6deg)', 200);
-    rise('.inv-case', 'translateY(58%) rotate(1deg)', 'rotate(5deg)', 290);
-  }
+  const hideEntry = () => { $('#entry').hidden = true; $('.stage').removeAttribute('inert'); if (A.signin) A.signin.reset(); };
+  A.gate = { enter: (o) => enterApp(o), showEntry: () => showEntry(), hideEntry: () => hideEntry(), is: () => gate };
 
   function showLogin() {
     gate = 'login';
     setInert(true);
-    $('#entry').hidden = true;
+    hideEntry();
     const l = $('#login');
     l.hidden = false;
     underProtoBar(l);
@@ -7133,9 +7315,10 @@ window.APP = window.APP || {};
     opts = opts || {};
     setSess({ splash: 1, profile: 'tomasz' });
     const fromLogin = gate === 'login';
+    if (fromLogin && !opts.instant) A.justEntered = true; // pierwszy Start po wejściu: kaskada treści (centrum.js)
     if (gate === 'splash') Splash.cancel();
     gate = null;
-    $('#entry').hidden = true;
+    if (!opts.keepEntry) hideEntry();
     const l = $('#login');
     if (!l.hidden && fromLogin && !A.reducedMotion() && !opts.instant) {
       l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).finished.then(() => { l.hidden = true; }, () => { l.hidden = true; });
@@ -7411,6 +7594,8 @@ window.APP = window.APP || {};
         saveSettings(); render();
         const b = document.querySelector('[data-act="doc-view"][data-v="' + settings.docView + '"]');
         if (b) b.focus();
+        // Zmiana widoku: wiersze listy albo karuzela pojawiają się kaskadowo, żeby było widać, co się zmieniło.
+        if (A.ui) A.ui.stagger(document.querySelectorAll(settings.docView === 'list' ? '.screen.docs .doc-list > li' : '.screen.docs .docs-host'), { y: 8, step: 30 });
         A.announce(settings.docView === 'list' ? 'Widok listy dokumentów' : 'Widok kart dokumentów');
         break;
       }
@@ -7464,6 +7649,274 @@ window.APP = window.APP || {};
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})(window.APP);
+
+/* logowanie.js */
+/*
+ * Logowanie do prototypu (ekran #entry w page.html).
+ *
+ * To jest symulacja i mówi to wprost: działa tylko konto demonstracyjne podane na ekranie, sprawdzane w tej przeglądarce.
+ * Nic nie jest wysyłane, nic nie jest zapisywane (pola są czyszczone przy każdym pokazaniu ekranu i po zalogowaniu),
+ * a ekran nie pokazuje godła ani nazwy „mObywatel”, żeby formularz z hasłem nie wyglądał jak strona administracji.
+ *
+ * Stany: puste → błędy pól (po „Zaloguj się”, potem na bieżąco przy poprawianiu) → sprawdzanie (przycisk z kółkiem,
+ * pola tylko do odczytu) → błąd konta (ogólny komunikat, hasło wyczyszczone) albo sukces (ptaszek, przejście do Startu).
+ * Ruch: wejście ekranu z krótkim, kaskadowym pojawieniem treści i jednorazowym rysowaniem rozety (druk zabezpieczający),
+ * przejście po sukcesie: na komputerze panel „wlatuje” w ramkę telefonu. Przy ograniczonym ruchu wszystko od razu.
+ */
+(function (A) {
+  'use strict';
+  const DEMO = Object.freeze({ email: 'demo@spinka.example', pass: 'Spinka-2026' });
+  const CHECK_MS = 900; // „sprawdzanie”: krótko, ale widać stan ładowania
+  const E = 'cubic-bezier(.2,.8,.2,1)';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const rm = () => A.reducedMotion();
+  const anim = (el, k, o) => (el && el.animate && !rm() ? el.animate(k, Object.assign({ easing: E, fill: 'backwards' }, o)) : null);
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  let en = null;
+  let built = false;
+  let busy = false;
+  let fails = 0;
+  let touched = false; // po pierwszej próbie błędy pól odświeżają się przy pisaniu
+
+  /* ---------- rozeta: linie jak w druku zabezpieczającym dokumentów (generowane, bez pliku) ---------- */
+  function rosette(svg) {
+    const C = 400;
+    let h = '';
+    for (let k = 0; k < 16; k++) {
+      const R = 120 + k * 15;
+      const a = 18 + (k % 4) * 5;
+      const ph = k * 0.39;
+      let d = '';
+      for (let i = 0; i <= 240; i++) {
+        const t = (i / 240) * Math.PI * 2;
+        const r = R + a * Math.sin(12 * t + ph) + a * 0.35 * Math.sin(25 * t - ph);
+        d += (i ? 'L' : 'M') + (C + r * Math.cos(t)).toFixed(1) + ' ' + (C + r * Math.sin(t)).toFixed(1);
+      }
+      h += '<path pathLength="1"' + (k === 9 ? ' class="si-ros-accent"' : '') + ' d="' + d + 'Z"/>';
+    }
+    svg.setAttribute('viewBox', '0 0 800 800');
+    svg.innerHTML = h;
+  }
+
+  /* ---------- pola i błędy ---------- */
+  const f = () => ({ form: $('#si-form'), email: $('#si-email'), pass: $('#si-pass'), btn: $('.si-submit', en), sum: $('#si-errsum'), status: $('#si-status') });
+
+  function fieldError(id, msg) {
+    const input = $('#' + id);
+    const err = $('#' + id + '-err');
+    const box = input.closest('.si-field');
+    const had = box.classList.contains('bad');
+    box.classList.toggle('bad', !!msg);
+    if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    err.hidden = !msg;
+    err.innerHTML = msg ? A.icon('alert', 16) + '<span>' + A.esc(msg) + '</span>' : '';
+    if (had && !msg && input.value) { box.classList.add('fixed'); setTimeout(() => box.classList.remove('fixed'), 900); }
+  }
+
+  function check() {
+    const { email, pass } = f();
+    const v = email.value.trim();
+    const errs = [];
+    if (!v) errs.push(['si-email', 'Wpisz adres e-mail.']);
+    else if (!EMAIL.test(v)) errs.push(['si-email', 'Wpisz adres e-mail w formacie nazwa@domena.pl.']);
+    if (!pass.value) errs.push(['si-pass', 'Wpisz hasło.']);
+    return errs;
+  }
+
+  function summary(title, items) {
+    const { sum } = f();
+    if (!title) { sum.hidden = true; sum.innerHTML = ''; return; }
+    sum.innerHTML = '<p class="si-errsum-h">' + A.icon('alert', 20) + '<span>' + A.esc(title) + '</span></p>' +
+      (items && items.length ? '<ul>' + items.map(([id, m]) => '<li><a href="#' + id + '" data-si-to="' + id + '">' + A.esc(m) + '</a></li>').join('') + '</ul>' : '');
+    sum.hidden = false;
+    anim(sum, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 200 });
+  }
+
+  // Krótkie, jednorazowe drgnięcie pola z błędem (0, −5, 4, −2, 0 px w 320 ms, jak potrząśnięcie pola kodu w Rare UI;
+  // wartości, nie kod). Przy ograniczonym ruchu nic: błąd widać po obrysie, ikonie i tekście.
+  const nudge = (el) => anim(el, [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out', fill: 'none' });
+
+  function setBusy(on) {
+    const { form, email, pass, btn } = f();
+    busy = on;
+    form.classList.toggle('is-busy', on);
+    [email, pass].forEach((i) => { i.readOnly = on; });
+    if (on) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    if (busy || !en || en.hidden) return;
+    const { email, pass, btn, status, sum } = f();
+    touched = true;
+    const errs = check();
+    fieldError('si-email', (errs.find((x) => x[0] === 'si-email') || [])[1]);
+    fieldError('si-pass', (errs.find((x) => x[0] === 'si-pass') || [])[1]);
+    if (errs.length) {
+      summary('Sprawdź dane logowania', errs);
+      errs.forEach(([id]) => nudge($('#' + id).closest('.si-input')));
+      sum.focus();
+      return;
+    }
+    summary(null);
+    setBusy(true);
+    status.textContent = 'Sprawdzam dane konta demonstracyjnego…';
+    await new Promise((r) => setTimeout(r, rm() ? 300 : CHECK_MS));
+    if (!en || en.hidden) { setBusy(false); return; }
+    const ok = email.value.trim().toLowerCase() === DEMO.email && pass.value === DEMO.pass;
+    if (!ok) {
+      fails++;
+      setBusy(false);
+      status.textContent = '';
+      pass.value = '';
+      // Pola dostają tylko obrys błędu; treść jest w podsumowaniu (nie zdradzamy, które pole jest złe).
+      ['si-email', 'si-pass'].forEach((id) => { fieldError(id, null); $('#' + id).setAttribute('aria-invalid', 'true'); $('#' + id).closest('.si-field').classList.add('bad'); });
+      summary('Nieprawidłowy e-mail lub hasło', [['si-pass', 'W prototypie działa tylko konto demonstracyjne podane wyżej. Sprawdź wielkość liter w haśle.']]);
+      if (fails >= 2) {
+        const d = $('#si-demo');
+        d.classList.add('hint');
+        anim(d, [{ boxShadow: '0 0 0 0 rgba(29,78,158,0)' }, { boxShadow: '0 0 0 6px rgba(29,78,158,.22)' }, { boxShadow: '0 0 0 0 rgba(29,78,158,0)' }], { duration: 900, fill: 'none' });
+      }
+      sum.focus();
+      return;
+    }
+    // Sukces: ptaszek w przycisku, komunikat dla czytnika ekranu, czyszczenie pól, przejście do aplikacji.
+    btn.classList.add('is-ok');
+    status.textContent = 'Zalogowano do prototypu. Otwieram Twoje sprawy…';
+    A.announce('Zalogowano do prototypu');
+    email.value = ''; pass.value = '';
+    await new Promise((r) => setTimeout(r, rm() ? 150 : 520));
+    leave();
+  }
+
+  // Przejście po zalogowaniu: aplikacja rysuje się pod spodem, a ekran logowania schodzi. Na komputerze panel
+  // zmniejsza się do miejsca ramki telefonu (jedno ciągłe przejście, ok. 0,55 s); na telefonie zjeżdża i znika.
+  function leave() {
+    A.justEntered = true;
+    A.gate.enter({ keepEntry: true });
+    const card = $('.si-card', en);
+    const art = $('.si-art', en);
+    const dev = $('.device');
+    const done = () => { setBusy(false); A.gate.hideEntry(); en.style.opacity = ''; };
+    if (rm()) { done(); return; }
+    const wide = innerWidth >= 980 && dev && dev.getBoundingClientRect().width > 0;
+    let list;
+    if (wide) {
+      const c = card.getBoundingClientRect();
+      const d = dev.getBoundingClientRect();
+      const sx = d.width / c.width;
+      const sy = d.height / c.height;
+      card.style.transformOrigin = '0 0';
+      list = [
+        card.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.55 }, { transform: 'translate(' + (d.left - c.left) + 'px,' + (d.top - c.top) + 'px) scale(' + sx + ',' + sy + ')', opacity: 0 }], { duration: 560, easing: E, fill: 'forwards' }),
+        art.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-32px)' }], { duration: 380, easing: E, fill: 'forwards' }),
+        en.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 340, fill: 'forwards' })
+      ];
+    } else {
+      list = [
+        card.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(24px)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }),
+        en.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 80, fill: 'forwards' })
+      ];
+    }
+    Promise.all(list.map((a) => a.finished)).then(() => { done(); list.forEach((a) => a.cancel()); card.style.transformOrigin = ''; }, done);
+  }
+
+  /* ---------- akcje ---------- */
+
+  // „Wpisz za mnie”: wpisuje dane demonstracyjne (krótko, znak po znaku, żeby było widać, co się dzieje).
+  A.ext.acts['si-fill'] = async () => {
+    if (busy) return;
+    const { email, pass, btn } = f();
+    if (rm()) { email.value = DEMO.email; pass.value = DEMO.pass; }
+    else {
+      for (const [input, text] of [[email, DEMO.email], [pass, DEMO.pass]]) {
+        input.value = '';
+        for (let i = 1; i <= text.length; i++) { input.value = text.slice(0, i); await new Promise((r) => setTimeout(r, 14)); }
+      }
+    }
+    if (touched) { fieldError('si-email', null); fieldError('si-pass', null); summary(null); }
+    btn.focus();
+  };
+
+  A.ext.acts['si-eye'] = (t) => {
+    const { pass } = f();
+    const show = pass.type === 'password';
+    const at = pass.selectionStart;
+    pass.type = show ? 'text' : 'password';
+    t.setAttribute('aria-pressed', show ? 'true' : 'false');
+    t.querySelector('.sr-only').textContent = show ? 'Ukryj hasło' : 'Pokaż hasło';
+    try { if (document.activeElement === pass && at != null) pass.setSelectionRange(at, at); } catch (err) { /* typ pola bez zaznaczenia */ }
+  };
+
+  /* ---------- budowa, pokazanie, wyczyszczenie ---------- */
+
+  function build() {
+    if (built) return;
+    built = true;
+    const mark = $('.si-mark', en);
+    if (mark && A.znak) mark.innerHTML = A.znak(40, 'slucha', false, 'assistant', 24);
+    rosette($('.si-rosette', en));
+    const { form, email, pass } = f();
+    form.addEventListener('submit', submit);
+    const live = () => {
+      if (!touched || busy) return;
+      const errs = check();
+      fieldError('si-email', (errs.find((x) => x[0] === 'si-email') || [])[1]);
+      fieldError('si-pass', (errs.find((x) => x[0] === 'si-pass') || [])[1]);
+      if (!errs.length) summary(null);
+    };
+    email.addEventListener('input', live);
+    pass.addEventListener('input', live);
+    const caps = (e) => { const c = $('#si-caps'); if (e.getModifierState) c.hidden = !e.getModifierState('CapsLock'); };
+    pass.addEventListener('keydown', caps);
+    pass.addEventListener('keyup', caps);
+    pass.addEventListener('blur', () => { $('#si-caps').hidden = true; });
+    // Łącza w podsumowaniu błędów przenoszą fokus do pola (bez skoku adresu strony).
+    $('#si-errsum').addEventListener('click', (e) => {
+      const a = e.target.closest('[data-si-to]');
+      if (!a) return;
+      e.preventDefault();
+      const i = $('#' + a.dataset.siTo);
+      i.focus();
+      i.scrollIntoView({ block: 'center', behavior: rm() ? 'auto' : 'smooth' });
+    });
+  }
+
+  function reset() {
+    if (!en) return;
+    const { form, email, pass, btn, status } = f();
+    busy = false; fails = 0; touched = false;
+    email.value = ''; pass.value = ''; pass.type = 'password';
+    const eye = $('.si-eye', en); eye.setAttribute('aria-pressed', 'false'); eye.querySelector('.sr-only').textContent = 'Pokaż hasło';
+    fieldError('si-email', null); fieldError('si-pass', null); summary(null);
+    status.textContent = '';
+    btn.classList.remove('is-ok'); btn.removeAttribute('aria-disabled'); btn.setAttribute('aria-busy', 'false');
+    form.classList.remove('is-busy');
+    $('#si-demo').classList.remove('hint');
+    $('#si-caps').hidden = true;
+  }
+
+  function show(el) {
+    en = el;
+    build();
+    reset();
+    en.scrollTop = 0;
+    if (rm()) return;
+    // Wejście: treść pojawia się kaskadowo (40–60 ms odstępu, 380 ms), rozeta rysuje się raz i zostaje nieruchoma.
+    const seq = ['.si-brand', '#entry-h', '.si-lead', '.si-thread .si-step', '.si-facts li', '.si-card > *'];
+    let i = 0;
+    seq.forEach((sel) => en.querySelectorAll(sel).forEach((n) => {
+      if (!n.getClientRects().length) return;
+      anim(n, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 80 + i * 45 });
+      i++;
+    }));
+    en.querySelectorAll('.si-rosette path').forEach((p, k) => anim(p, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1600, delay: 60 + k * 50, easing: 'cubic-bezier(.3,.6,.2,1)' }));
+  }
+
+  A.signin = { show, reset, demo: DEMO };
 })(window.APP);
 
 /* centrum.js */
@@ -7627,6 +8080,12 @@ window.APP = window.APP || {};
       '<p class="foot-note pad">Nieoficjalny prototyp konkursowy na mObywatel Challenge. Osoby, sprawy, płatności i dokumenty są fikcyjne. Nic nie jest wysyłane do żadnego urzędu.</p>'
     );
     s._after = () => {
+      // Pierwszy Start po zalogowaniu: treść pojawia się w kolejności ważności (stan, sprawy wymagające uwagi, pytanie,
+      // skróty, sprawy w toku, dokumenty). Tylko raz; powrót na zakładkę Start niczego nie animuje.
+      if (A.justEntered) {
+        A.justEntered = false;
+        U.stagger(s.querySelectorAll('.s2-status, .s2-attn > .sec-head, .s2-attn-list:not([hidden]) > .s2-attn-item, .s2-attn > .pad:not(.s2-sec-lead), .sec.pad, .s2-quick > li, .s2-adv'), { y: 12, ms: 320, step: 45, delay: 120, max: 10 });
+      }
       // Paski postępu rosną od zera przy pierwszym pokazaniu (transform, bez zmiany układu).
       if (!A.reducedMotion()) s.querySelectorAll('.pbar-fill').forEach((f, i) => U.animate(f, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(var(--p))' }], 600, { delay: 120 + i * 60, fill: 'backwards' }));
     };
@@ -8393,14 +8852,22 @@ window.APP = window.APP || {};
           '<button type="button" class="btn secondary wide" data-tab="chat">' + ic('assistant', 20) + 'Nie ma Twojej sprawy? Zapytaj Spinkę</button>' +
         '</div>' +
       '</div>');
+    let wasOn = null;
     const paint = () => {
       const v = s.querySelector('#u-q').value;
       const on = !!v.trim();
       const r = on ? resultsHtml(v) : { n: 0, html: '' };
-      s.querySelector('#u-res').innerHTML = r.html;
-      s.querySelector('#u-res').hidden = !on;
-      s.querySelector('#u-cat').hidden = on;
+      const res = s.querySelector('#u-res');
+      const cat = s.querySelector('#u-cat');
+      res.innerHTML = r.html;
+      res.hidden = !on;
+      cat.hidden = on;
       s.querySelector('#u-q-n').textContent = on ? (r.n ? 'Wyniki: ' + r.n : 'Brak wyników.') : '';
+      // Przejście katalog ↔ wyniki: nowa zawartość pojawia się krótko (kaskada grup); przy każdej literze tylko lekkie
+      // przenikanie, żeby wyniki nie „skakały” podczas pisania.
+      if (wasOn !== null && on !== wasOn) U.stagger((on ? res : cat).children, { y: 8, ms: 220, step: 30, max: 6 });
+      else if (on) U.animate(res, [{ opacity: 0.6 }, { opacity: 1 }], 140);
+      wasOn = on;
     };
     s._after = () => {
       const i = s.querySelector('#u-q');

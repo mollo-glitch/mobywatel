@@ -114,7 +114,10 @@
       burst++;
       cancelAnimationFrame(burstFrame);
       burstFrame = requestAnimationFrame(() => { burst = 0; });
-      node.animate([{ opacity: node.classList.contains('typing') ? 0 : 0.4, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, delay: delay, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+      // Twoja wiadomość wsuwa się od prawej (od strony pola), odpowiedź Spinki od dołu; „pisze…” tylko się pojawia.
+      const me = node.classList.contains('me');
+      const from = node.classList.contains('typing') ? 'none' : me ? 'translate(10px, 2px) scale(.98)' : 'translateY(6px)';
+      node.animate([{ opacity: node.classList.contains('typing') ? 0 : 0.4, transform: from, transformOrigin: me ? '100% 100%' : '0 100%' }, { opacity: 1, transform: 'none', transformOrigin: me ? '100% 100%' : '0 100%' }], { duration: me ? 200 : 220, delay: delay, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
     }
     reveal(node);
     return node;

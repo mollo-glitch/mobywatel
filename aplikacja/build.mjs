@@ -10,7 +10,7 @@ const src = (f) => readFileSync(join(root, 'src', f), 'utf8');
 // --wariant-postaci: dodatkowo dist/wariant-postaci.html z postacią Spinki zamiast znaku (do oceny; główny build bez zmian).
 const WARIANT = process.argv.includes('--wariant-postaci');
 // Spinka 2.0: ds.js (rejestr modułów i komponenty) i stan.js (stan i dane modułów) przed rdzeniem; moduły ekranów po nim.
-const MODULY = ['centrum.js', 'spinka-demo.js', 'uslugi.js', 'skrzynka.js', 'kalendarz.js', 'bezpieczenstwo.js', 'rodzina.js', 'portfel-eu.js'];
+const MODULY = ['logowanie.js', 'centrum.js', 'spinka-demo.js', 'uslugi.js', 'skrzynka.js', 'kalendarz.js', 'bezpieczenstwo.js', 'rodzina.js', 'portfel-eu.js'];
 const scripts = ['marka.js', 'data.js', 'icons.js', 'carousel.js', 'assistant.js', 'ds.js', 'stan.js', 'app.js'].concat(MODULY);
 
 // Ikony w statycznym HTML wstawiamy tą samą funkcją, której używa aplikacja.

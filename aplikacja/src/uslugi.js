@@ -271,14 +271,22 @@
           '<button type="button" class="btn secondary wide" data-tab="chat">' + ic('assistant', 20) + 'Nie ma Twojej sprawy? Zapytaj Spinkę</button>' +
         '</div>' +
       '</div>');
+    let wasOn = null;
     const paint = () => {
       const v = s.querySelector('#u-q').value;
       const on = !!v.trim();
       const r = on ? resultsHtml(v) : { n: 0, html: '' };
-      s.querySelector('#u-res').innerHTML = r.html;
-      s.querySelector('#u-res').hidden = !on;
-      s.querySelector('#u-cat').hidden = on;
+      const res = s.querySelector('#u-res');
+      const cat = s.querySelector('#u-cat');
+      res.innerHTML = r.html;
+      res.hidden = !on;
+      cat.hidden = on;
       s.querySelector('#u-q-n').textContent = on ? (r.n ? 'Wyniki: ' + r.n : 'Brak wyników.') : '';
+      // Przejście katalog ↔ wyniki: nowa zawartość pojawia się krótko (kaskada grup); przy każdej literze tylko lekkie
+      // przenikanie, żeby wyniki nie „skakały” podczas pisania.
+      if (wasOn !== null && on !== wasOn) U.stagger((on ? res : cat).children, { y: 8, ms: 220, step: 30, max: 6 });
+      else if (on) U.animate(res, [{ opacity: 0.6 }, { opacity: 1 }], 140);
+      wasOn = on;
     };
     s._after = () => {
       const i = s.querySelector('#u-q');
