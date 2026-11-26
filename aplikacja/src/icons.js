@@ -177,4 +177,50 @@
     t.innerHTML = html.trim();
     return t.content.firstElementChild;
   };
+
+  /*
+   * Motywy tożsamości (runda 2): rysowane tutaj, bez plików, i podawane stylom jako zmienne CSS (obrazy w tle).
+   * - Skrzydło: wachlarz piór z jednego punktu, rysowany kreską jak rycina. Celowo bez głowy, korony, szponów i tarczy:
+   *   to nie jest orzeł ani godło (ustawa o godle, barwach i hymnie RP, art. 2 i 2a), tylko motyw pióra.
+   * - Mikrodruk: linia „SPINKA · KAŻDA SPRAWA MA NASTĘPNY KROK”, jak w druku zabezpieczającym. Obraz w tle, nie tekst.
+   */
+  function wingSvg(color, opacity) {
+    // Lotki: początek na łuku „ramienia” (od lewego dołu w prawo), kąty od stromego do łagodnego, długości malejące.
+    // Pióra pokrywowe: krótsze, wyżej na ramieniu. Rysunek kreską, jak rycina; bez wypełnień.
+    const leaf = (L, w) => 'M0 0C' + (L * 0.2).toFixed(1) + ' ' + (-w).toFixed(1) + ' ' + (L * 0.75).toFixed(1) + ' ' + (-w * 0.9).toFixed(1) + ' ' + L + ' 0C' +
+      (L * 0.75).toFixed(1) + ' ' + (w * 0.45).toFixed(1) + ' ' + (L * 0.2).toFixed(1) + ' ' + (w * 0.6).toFixed(1) + ' 0 0Z';
+    const arm = (t) => { const x = 40 + 210 * t + 40 * t * (1 - t); const y = 380 - 120 * t - 150 * t * (1 - t); return [x, y]; };
+    let g = '';
+    const N = 9;
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      const [x, y] = arm(t * 0.55);
+      const ang = -78 + t * 46;
+      const L = 330 - t * 150;
+      g += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"><path d="' + leaf(L, 15) + '"/><path d="M8 0L' + (L - 10) + ' 0" stroke-width=".7"/></g>';
+    }
+    for (let i = 0; i < 7; i++) {
+      const t = i / 6;
+      const [x, y] = arm(0.35 + t * 0.6);
+      const ang = -40 + t * 38;
+      const L = 120 - t * 40;
+      g += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"><path d="' + leaf(L, 12) + '"/></g>';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="' + color + '" stroke-opacity="' + opacity + '" stroke-width="1.4" stroke-linejoin="round">' + g + '</svg>';
+  }
+  function microSvg(color) {
+    const t = 'SPINKA · KAŻDA SPRAWA MA NASTĘPNY KROK · ';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="7"><text x="0" y="5.6" font-family="Arial, Helvetica, sans-serif" font-size="5.2" letter-spacing=".55" fill="' + color + '">' + t + t + '</text></svg>';
+  }
+  const url = (svg) => 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  A.motif = { wingSvg: wingSvg, microSvg: microSvg };
+  if (typeof document !== 'undefined' && document.documentElement && document.documentElement.style) {
+    const r = document.documentElement.style;
+    r.setProperty('--tex-wing-red', url(wingSvg('#C8102E', 0.16)));
+    r.setProperty('--tex-wing-ink', url(wingSvg('#14213D', 0.12)));
+    r.setProperty('--tex-wing-white', url(wingSvg('#FFFFFF', 0.16)));
+    r.setProperty('--tex-micro-ink', url(microSvg('#5B6478')));
+    r.setProperty('--tex-micro-red', url(microSvg('#B00E28')));
+    r.setProperty('--tex-micro-white', url(microSvg('#FFFFFF')));
+  }
 })(window.APP);

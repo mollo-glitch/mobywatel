@@ -18,12 +18,12 @@
      Pola, paski przewijania i inne kontrolki przeglądarki też zostają jasne. Tryb wysokiego kontrastu systemu działa dalej. */
   color-scheme: only light;
   /* Papier: ciepła, jasna szarość jak papier urzędowy; powierzchnie białe, podział cienką linią. */
-  --bg: #F4F3EF;
+  --bg: #F6F3EC;
   --surface: #FFFFFF;
-  --surface-2: #F9F8F5;
+  --surface-2: #FAF8F3;
   --ink: #131A2A;
   --muted: #4F586C;
-  --line: #DCD9D1;
+  --line: #DDD7CB;
   --accent: #C8102E;
   --accent-ink: #FFFFFF;
   --accent-soft: #FBE9EC;
@@ -41,8 +41,12 @@
   --neutral-soft: #ECEAE4;
   --me: #1E2A46;
   --me-ink: #FFFFFF;
-  --stage: #E5E3DD;
-  --frame: #12161F;
+  --stage: #EAE6DC;
+  --frame: #14213D;
+  /* Granat: kolor struktury (pasek prototypu, pas logowania, nagłówki kart dokumentów, ramka telefonu). */
+  --granat: #14213D;
+  /* Czerwień flagowa: tylko grafika (pas biało-czerwony, gilosz, pieczęć ze spinką); tekst ma --accent-text. */
+  --flag-red: #DC143C;
   --env: #FBFCFE;
   --env-flap: #EDF1F7;
   --env-in: #DCE2EC;
@@ -1690,6 +1694,98 @@ body.at-gate #guide-content { display: none; }
 .s2-cat-h .ic { display: none; }
 .s2-docgroup-h { font-size: .875rem; font-weight: 700; }
 .s2-svc-note { font-size: .875rem; color: var(--muted); }
+
+/* =====================================================================================================================
+   Tożsamość, runda 2: nowoczesny polski design obywatelski (research/VISUAL_IDENTITY_DIRECTION.md)
+   Biel, czerwień i granat; antykwa Półtawskiego w nagłówkach; gilosz, mikrodruk i pióra skrzydła jako język graficzny.
+   Bez orła, korony, tarczy i pieczęci państwowych (ustawa o godle, barwach i hymnie RP, art. 2, 2a, 16a).
+   Motywy (--tex-*) rysuje icons.js; gdy ich brak, reguły po prostu nic nie pokazują.
+   ===================================================================================================================== */
+
+/* Biało-czerwona krawędź: biel nad czerwienią (układ barw z art. 4), pod granatowym paskiem prototypu. */
+.proto-bar { background: linear-gradient(var(--granat) calc(100% - 4px), #FFFFFF calc(100% - 4px), #FFFFFF calc(100% - 2px), var(--flag-red) calc(100% - 2px)); padding-bottom: 10px; }
+
+/* Antykwa Półtawskiego w nagłówkach ekranów i w powitaniu; tekst i dane zostają w Atkinson. */
+.screen h1, .login h1, .si-art h1, #envd-title, .chat-who h1, .me-id h1, .s2-cal-head h2 { font-family: var(--font-spinka); font-weight: 600; letter-spacing: 0; }
+.screen h1, .login h1 { font-size: 2rem; line-height: 1.1; }
+.hello-name { font-family: var(--font-spinka); font-weight: 600; font-size: 1.25rem; }
+.s2-cal-head h2 { font-size: 1.375rem; }
+.guide-h { font-family: var(--font-spinka); font-weight: 600; letter-spacing: 0; }
+
+/* Znacznik sekcji: krótka czerwona kreska przed nagłówkiem, jak numer pola w formularzu. */
+.sec-head h2::before { width: 3px; height: 16px; border-radius: 1px; background: var(--mark, var(--accent)); }
+.s2-cat-h::before, .guide-sub::before { content: ""; flex: none; display: inline-block; width: 3px; height: 15px; margin-right: 8px; border-radius: 1px; background: var(--accent); vertical-align: -2px; }
+
+/* Wskaźnik aktywnej zakładki: czerwona kreska nad ikoną, jedzie razem ze wskaźnikiem. */
+.tab-ind::after { content: ""; position: absolute; top: -8px; left: 50%; width: 22px; height: 3px; margin-left: -11px; border-radius: 2px; background: var(--accent); }
+
+/* Start: skrzydło jako znak wodny w nagłówku dnia, data w antykwie, linia giloszu pod nagłówkiem. */
+.screen.start { isolation: isolate; }
+.screen.start::before { content: ""; position: absolute; z-index: -1; top: -36px; right: 0; width: 210px; height: 280px; background: var(--tex-wing-red) left -70px top 0 / 280px 280px no-repeat; transform: scaleX(-1); pointer-events: none; }
+.s2-status { position: relative; padding-bottom: 14px; }
+.s2-status::after { content: ""; position: absolute; left: var(--gutter-l); right: var(--gutter-r); bottom: 0; height: 8px; background: var(--flag-red); opacity: .38; -webkit-mask: var(--sig-wave) 0 0 / auto 100% repeat-x; mask: var(--sig-wave) 0 0 / auto 100% repeat-x; }
+.s2-today { font-family: var(--font-spinka); font-size: 1.125rem; font-weight: 600; color: var(--ink); }
+/* Najważniejsza sprawa: czerwony numer i czerwona krawędź (to jedno miejsce, gdzie czerwień znaczy „najpierw to”). */
+.s2-lead .s2-attn-rank { background: var(--accent); color: var(--accent-ink); }
+.s2-attn-item.s2-lead { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* Karty dokumentów: papier zabezpieczony zamiast gradientu karty płatniczej. Nagłówek w kolorze rodzaju dokumentu,
+   gilosz w tym samym kolorze, tytuł w antykwie, mikrodruk u dołu, czerwona fala nad „Wzór demonstracyjny”. */
+.dcard { color: var(--ink); background: var(--tex-micro-ink) left calc(var(--cw) * .07) bottom calc(var(--cw) * .04) / auto 7px repeat-x, linear-gradient(180deg, #FFFDF8, #F6F1E6); }
+.dcard::before { content: ""; position: absolute; inset: 0; background: var(--c2); opacity: .1; -webkit-mask: var(--sig-wave) 0 0 / 46% auto repeat; mask: var(--sig-wave) 0 0 / 46% auto repeat; pointer-events: none; }
+.dcard-eyebrow { align-self: stretch; margin: calc(var(--cw) * -.07) calc(var(--cw) * -.07) calc(var(--cw) * .02); padding: calc(var(--cw) * .045) calc(var(--cw) * .07); background: var(--c2); color: #FFFFFF; opacity: 1; }
+.dcard-name { font-family: var(--font-spinka); font-weight: 600; letter-spacing: 0; color: var(--ink); }
+.dcard-icon { background: color-mix(in srgb, var(--c2) 12%, transparent); color: var(--c2); }
+.dcard-k { color: var(--muted); opacity: 1; }
+.dcard-v { color: var(--ink); }
+.dcard-status { background: color-mix(in srgb, var(--c2) 12%, #FFFFFF); color: var(--c2); }
+.dcard-foot { color: var(--accent-text); padding-bottom: calc(var(--cw) * .05); }
+.dcard-foot::before { background: var(--flag-red); opacity: .55; }
+
+/* Logowanie: granatowy pas z rozetą i piórami skrzydła, biało-czerwona krawędź na dole pasa. */
+.signin { --si-ink: var(--granat); }
+.si-art { background: var(--tex-wing-white) right -70px bottom -120px / 300px no-repeat, var(--si-ink); padding-bottom: 26px; }
+.si-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(#FFFFFF 50%, var(--flag-red) 50%); }
+.si-art h1 { font-size: 2rem; line-height: 1.08; }
+
+/* Profil: pióra skrzydła w tle karty osoby. */
+.me-hero { background: var(--tex-wing-ink) right -40px top -60px / 220px no-repeat, var(--surface); }
+
+/* Pisma i dokumenty w szczegółach: linia giloszu i mikrodruk pod tytułem. */
+#envd-title { font-size: 1.5rem; }
+#envd-title::after { content: ""; display: block; height: 14px; margin-top: 10px; background: var(--tex-micro-red) left 8px / auto 7px repeat-x; opacity: .8; }
+
+/* Kreator: bieżący krok czerwony (postęp to jedna z ról czerwieni). */
+.s2-stepper li.now { background: var(--accent); }
+.s2-stepper li.done { background: var(--granat); }
+
+/* Kalendarz: dzisiejszy dzień w czerwonym obrysie, wybrany w granacie. */
+.s2-day.today { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent-text); }
+.s2-day.sel { background: var(--granat); color: #FFFFFF; }
+
+/* Powiadomienia: nowe oznaczone czerwienią. */
+.msg-new { background: var(--accent-soft); color: var(--accent-text); }
+
+/* Puste stany: pióra w tle zamiast samej ikony w kółku. */
+.s2-empty { background: var(--tex-wing-red) right -50px bottom -70px / 200px no-repeat, var(--surface); }
+
+/* Scena na komputerze: papier, duże pióra skrzydła jako znak wodny, granatowa ramka telefonu. */
+@media (min-width: 980px) and (min-height: 600px) {
+  .stage { background: var(--tex-wing-ink) left -180px bottom -220px / 760px no-repeat, var(--stage); }
+}
+
+/* Wysoki kontrast: bez znaków wodnych, giloszu i mikrodruku; dokumenty czarne z białym obrysem. */
+.wysoki-kontrast .screen.start::before, .wysoki-kontrast .s2-status::after, .wysoki-kontrast .dcard::before, .wysoki-kontrast #envd-title::after { display: none; }
+.wysoki-kontrast .s2-empty, .wysoki-kontrast .me-hero { background: #000; }
+.wysoki-kontrast .si-art { background: #000; }
+.wysoki-kontrast .proto-bar { background: #000; padding-bottom: 6px; }
+.wysoki-kontrast .dcard { background: #000; color: #FFF; border: 2px solid #FFF; }
+.wysoki-kontrast .dcard-name, .wysoki-kontrast .dcard-v, .wysoki-kontrast .dcard-k, .wysoki-kontrast .dcard-icon, .wysoki-kontrast .dcard-status, .wysoki-kontrast .dcard-foot { color: #FFF; background: #000; }
+.wysoki-kontrast .dcard-eyebrow { background: #000; border-bottom: 2px solid #FFF; }
+.kontrast .s2-status::after { opacity: .6; }
+/* Plan rozmowy ze Spinką: przebyte etapy w granacie (jak w kreatorze), zamiast zieleni. */
+.seg-bar i.on { background: var(--granat); }
+.me-hero { background-position: right -110px top -70px, 0 0; }
 </style>
 </head>
 <body>
@@ -2509,6 +2605,52 @@ A.kontekstSeed = {"dzis":"2026-10-26","dzis_slownie":"poniedziałek, 26 paździe
     t.innerHTML = html.trim();
     return t.content.firstElementChild;
   };
+
+  /*
+   * Motywy tożsamości (runda 2): rysowane tutaj, bez plików, i podawane stylom jako zmienne CSS (obrazy w tle).
+   * - Skrzydło: wachlarz piór z jednego punktu, rysowany kreską jak rycina. Celowo bez głowy, korony, szponów i tarczy:
+   *   to nie jest orzeł ani godło (ustawa o godle, barwach i hymnie RP, art. 2 i 2a), tylko motyw pióra.
+   * - Mikrodruk: linia „SPINKA · KAŻDA SPRAWA MA NASTĘPNY KROK”, jak w druku zabezpieczającym. Obraz w tle, nie tekst.
+   */
+  function wingSvg(color, opacity) {
+    // Lotki: początek na łuku „ramienia” (od lewego dołu w prawo), kąty od stromego do łagodnego, długości malejące.
+    // Pióra pokrywowe: krótsze, wyżej na ramieniu. Rysunek kreską, jak rycina; bez wypełnień.
+    const leaf = (L, w) => 'M0 0C' + (L * 0.2).toFixed(1) + ' ' + (-w).toFixed(1) + ' ' + (L * 0.75).toFixed(1) + ' ' + (-w * 0.9).toFixed(1) + ' ' + L + ' 0C' +
+      (L * 0.75).toFixed(1) + ' ' + (w * 0.45).toFixed(1) + ' ' + (L * 0.2).toFixed(1) + ' ' + (w * 0.6).toFixed(1) + ' 0 0Z';
+    const arm = (t) => { const x = 40 + 210 * t + 40 * t * (1 - t); const y = 380 - 120 * t - 150 * t * (1 - t); return [x, y]; };
+    let g = '';
+    const N = 9;
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      const [x, y] = arm(t * 0.55);
+      const ang = -78 + t * 46;
+      const L = 330 - t * 150;
+      g += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"><path d="' + leaf(L, 15) + '"/><path d="M8 0L' + (L - 10) + ' 0" stroke-width=".7"/></g>';
+    }
+    for (let i = 0; i < 7; i++) {
+      const t = i / 6;
+      const [x, y] = arm(0.35 + t * 0.6);
+      const ang = -40 + t * 38;
+      const L = 120 - t * 40;
+      g += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"><path d="' + leaf(L, 12) + '"/></g>';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="' + color + '" stroke-opacity="' + opacity + '" stroke-width="1.4" stroke-linejoin="round">' + g + '</svg>';
+  }
+  function microSvg(color) {
+    const t = 'SPINKA · KAŻDA SPRAWA MA NASTĘPNY KROK · ';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="7"><text x="0" y="5.6" font-family="Arial, Helvetica, sans-serif" font-size="5.2" letter-spacing=".55" fill="' + color + '">' + t + t + '</text></svg>';
+  }
+  const url = (svg) => 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  A.motif = { wingSvg: wingSvg, microSvg: microSvg };
+  if (typeof document !== 'undefined' && document.documentElement && document.documentElement.style) {
+    const r = document.documentElement.style;
+    r.setProperty('--tex-wing-red', url(wingSvg('#C8102E', 0.16)));
+    r.setProperty('--tex-wing-ink', url(wingSvg('#14213D', 0.12)));
+    r.setProperty('--tex-wing-white', url(wingSvg('#FFFFFF', 0.16)));
+    r.setProperty('--tex-micro-ink', url(microSvg('#5B6478')));
+    r.setProperty('--tex-micro-red', url(microSvg('#B00E28')));
+    r.setProperty('--tex-micro-white', url(microSvg('#FFFFFF')));
+  }
 })(window.APP);
 
 /* carousel.js */

@@ -5,12 +5,12 @@
      Pola, paski przewijania i inne kontrolki przeglądarki też zostają jasne. Tryb wysokiego kontrastu systemu działa dalej. */
   color-scheme: only light;
   /* Papier: ciepła, jasna szarość jak papier urzędowy; powierzchnie białe, podział cienką linią. */
-  --bg: #F4F3EF;
+  --bg: #F6F3EC;
   --surface: #FFFFFF;
-  --surface-2: #F9F8F5;
+  --surface-2: #FAF8F3;
   --ink: #131A2A;
   --muted: #4F586C;
-  --line: #DCD9D1;
+  --line: #DDD7CB;
   --accent: #C8102E;
   --accent-ink: #FFFFFF;
   --accent-soft: #FBE9EC;
@@ -28,8 +28,12 @@
   --neutral-soft: #ECEAE4;
   --me: #1E2A46;
   --me-ink: #FFFFFF;
-  --stage: #E5E3DD;
-  --frame: #12161F;
+  --stage: #EAE6DC;
+  --frame: #14213D;
+  /* Granat: kolor struktury (pasek prototypu, pas logowania, nagłówki kart dokumentów, ramka telefonu). */
+  --granat: #14213D;
+  /* Czerwień flagowa: tylko grafika (pas biało-czerwony, gilosz, pieczęć ze spinką); tekst ma --accent-text. */
+  --flag-red: #DC143C;
   --env: #FBFCFE;
   --env-flap: #EDF1F7;
   --env-in: #DCE2EC;

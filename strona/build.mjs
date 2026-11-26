@@ -14,7 +14,7 @@ const FILM = path.resolve(ROOT, arg('film', 'film-web'));
 const OUT = path.join(ROOT, 'public');
 // Spinka 2.0: centrum spraw, Załatw za mnie, skrzynka, kalendarz, bezpieczeństwo, rodzina, portfel EU, tryb demonstracyjny
 // asystenta (build powtarzalny, sprawdzony dwukrotnym budowaniem). Poprzednio: 5a17aa7e25fe84d66fe424700b0b66ce (runda 34: korona).
-const APLIKACJA_MD5 = process.env.APLIKACJA_MD5 || 'fb14cae433e38f6fc146099e9d93f748';
+const APLIKACJA_MD5 = process.env.APLIKACJA_MD5 || '2b41711c22102a94f50fbba1de5fe338';
 // Wersja filmu: v9 (prawdziwy ekran aktualnej aplikacji, napisy plansz) domyślnie; v8 zostaje do porównania (--wersja-filmu v8).
 const WERSJA = /^v\d+$/.test(arg('wersja-filmu', 'v9')) ? arg('wersja-filmu', 'v9') : 'v9';
 const PLIKI = { mp4: 'spinka-film-' + WERSJA + '.mp4', plakat: 'spinka-film-' + WERSJA + '-plakat.jpg', vtt: 'spinka-film-' + WERSJA + '.pl.vtt' };
