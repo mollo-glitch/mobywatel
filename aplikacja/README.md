@@ -4,6 +4,17 @@ Klikalny prototyp koncepcyjny. Aplikacja zaczyna od pytania „Co chcesz załatw
 
 > Nazwa mObywatel i wizerunek godła RP są użyte wyłącznie do prezentacji koncepcji na mObywatel Challenge. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. Osoby, dokumenty, pisma i instytucje są fikcyjne. Prototyp nie łączy się z żadnym rejestrem, niczego nie wysyła i nie ma prawdziwego logowania.
 
+## Runda ruchu i logowania (26.11.2026)
+
+- **Logowanie do prototypu** (`src/logowanie.js`, ekran `#entry`): pełny ekran, na komputerze dwie kolumny, na telefonie
+  jedna. E-mail i hasło, tylko konto demonstracyjne `demo@spinka.example` / `Spinka-2026`, sprawdzane w przeglądarce;
+  nic nie jest wysyłane ani zapisywane. Bez godła i napisu „mObywatel” na ekranie z hasłem. „Wejdź jako osoba
+  demonstracyjna” prowadzi do dotychczasowego wyboru osoby.
+- **Ruch:** wskaźnik zakładki na sprężynie, ikona zakładki, odznaka, jednorazowa kaskada Startu po wejściu, przełącznik
+  dokumentów, przejścia wyszukiwarki Usług, kierunek wiadomości w rozmowie, stany najechania. Ograniczony ruch wyłącza całość.
+- Build `3112024b`. Testy: logowanie i ruch 33/33, Spinka 2.0 62/62, regresja 40/40, godło 40/40, atrapa Workers AI 12/12,
+  strona 83/83, otwarcie 28/28, ścieżki 12/12, stopka 14/14. Szczegóły: `../research/MOTION_IMPLEMENTATION_REPORT.md`.
+
 ## Runda badań UX: usługi, dokumenty, nawigacja (25.11.2026)
 
 Po badaniu oficjalnej aplikacji i wzorców GOV.UK, Estonii i Singpass (dokumenty w `../research/`):

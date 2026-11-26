@@ -5,9 +5,9 @@ To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. 
 
 | Katalog | Co to jest |
 |---|---|
-| `aplikacja/` | prototyp aplikacji (build `4376d0f0…`, runda badań UX): źródła, `dist/`, serwer z opcjonalnym trybem AI, testy, raporty, znak Spinki w SVG (`docs/znak-spinki/`). Szczegóły: `aplikacja/README.md`, `aplikacja/PRZENIESIENIE.md` |
+| `aplikacja/` | prototyp aplikacji (build `3112024b…`, runda ruchu i logowania): źródła, `dist/`, serwer z opcjonalnym trybem AI, testy, raporty, znak Spinki w SVG (`docs/znak-spinki/`). Szczegóły: `aplikacja/README.md`, `aplikacja/PRZENIESIENIE.md` |
 | `strona/` | strona projektu: film jako wprowadzenie, „Pomiń film”, po filmie „Przejdź do demonstracji”, demonstracja pod `/aplikacja/`. Szczegóły: `strona/README.md` |
-| `research/` | badania: oficjalny mObywatel (wersje, funkcje, źródła), poczta, audyt UX, kierunek projektowy, raport z wdrożenia, zrzuty „przed / po” |
+| `research/` | badania: oficjalny mObywatel (wersje, funkcje, źródła), poczta, audyt UX, kierunek projektowy, referencje ruchu i interfejsu, raporty z wdrożenia, zrzuty „przed / po” |
 
 ## Publikacja
 
