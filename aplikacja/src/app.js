@@ -92,12 +92,12 @@
     t.innerHTML = ic(kind === 'ok' ? 'check' : 'info', 20) + '<span>' + esc(text) + '</span>';
     t.getAnimations().forEach((a) => a.cancel());
     t.hidden = false;
-    if (!was && !A.reducedMotion()) t.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (!was && !A.reducedMotion()) t.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       const hide = () => { if (my === toastSeq) t.hidden = true; };
       if (A.reducedMotion()) hide();
-      else t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(hide, hide);
+      else t.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(4px)' }], { duration: 180, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished.then(hide, hide);
     }, 5200);
   };
 
@@ -456,7 +456,10 @@
     if (old === view && m.children.length === 1) return;
     m.replaceChildren(view);
     if (!dir || !old || old === view) return;
-    view.animate([{ opacity: .7, transform: 'translateX(' + (dir * 20) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    // Zmiana ekranu: treść wsuwa się z kierunku nawigacji (zakładka dalej w pasku albo wejście głębiej: z prawej;
+    // wstecz: z lewej) i osiada. Krótko (240 ms) i nisko (16 px), bez skalowania; nagłówek i pasek zostają na miejscu.
+    const M = A.ui ? A.ui.MOTION : { base: 240, ease: 'cubic-bezier(.2,.8,.2,1)' };
+    view.animate([{ opacity: .35, transform: 'translateX(' + (dir * 16) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: M.base, easing: M.ease });
   }
 
   /*
@@ -732,7 +735,8 @@
 
   // Karta pod przyciskiem w nagłówku (podgląd profilu, wiadomości) rozwija się w dół spod przycisku. Widoczna część jest
   // od pierwszej klatki nieprzezroczysta, więc tekst karty nie prześwituje przez to, co leży pod nią (bez przenikania).
-  A.dropIn = (c) => c.animate([{ clipPath: 'inset(0 0 100% 0 round 20px)', transform: 'translateY(-4px)' }, { clipPath: 'inset(0 0 0 0 round 20px)', transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  // Panel spod nagłówka (powiadomienia, profil) rozwija się jak kartka wysuwana z teczki: odsłonięcie od góry, 240 ms.
+  A.dropIn = (c) => c.animate([{ clipPath: 'inset(0 0 100% 0 round 20px)', transform: 'translateY(-4px)' }, { clipPath: 'inset(0 0 0 0 round 20px)', transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
 
   /*
    * Szybki podgląd profilu pod inicjałami na Starcie: imię i nazwisko, miasto, zamaskowany PESEL i stan sprawy
@@ -886,7 +890,7 @@
       c.hidden = false;
       fit();
       b.setAttribute('aria-expanded', 'true');
-      if (!A.reducedMotion()) A.dropIn(c);
+      if (!A.reducedMotion()) { A.dropIn(c); if (A.ui) A.ui.stagger(c.querySelectorAll('.msgs-list > li'), { y: 6, ms: A.ui.MOTION.base, step: 30, delay: 60, max: 5 }); }
     }
     function close(focusBack) {
       const b = btn();
@@ -925,9 +929,17 @@
     return { click: () => (isOpen() ? close() : open()), close, isOpen };
   })();
 
+  let lastTopKind = null;
   function renderTopbar(r) {
     Peek.close();
     const tb = $('#topbar');
+    // Nagłówek zostaje na miejscu; gdy zmienia się jego rodzaj (powitanie, znak, „Wróć”), lewa część krótko się przenika.
+    // Przy przejściu wspólnego elementu (View Transition) przeglądarka już przenika cały nagłówek: drugie przenikanie
+    // opóźniałoby „Wróć”, więc wtedy go nie ma.
+    const kind = TABS.includes(r.name) && stack.length === 1 ? (r.name === 'start' ? 'home' : 'root') : 'back';
+    const changed = lastTopKind !== null && kind !== lastTopKind && !document.documentElement.classList.contains('vt-shared');
+    lastTopKind = kind;
+    requestAnimationFrame(() => { const lead = changed && tb.firstElementChild; if (lead && A.ui) A.ui.animate(lead, [{ opacity: 0, transform: 'translateX(' + (kind === 'back' ? 8 : -8) + 'px)' }, { opacity: 1, transform: 'none' }], A.ui.MOTION.fast); });
     const root = TABS.includes(r.name) && stack.length === 1;
     const n = A.newCount();
     const home = root && r.name === 'start';

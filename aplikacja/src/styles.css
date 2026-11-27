@@ -480,10 +480,11 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
 .said.remote .ic { flex: none; }
 .typing .bubble { display: flex; align-items: center; gap: 10px; padding: 11px 15px; color: var(--muted); font-size: .9375rem; }
 .typing .dots { display: inline-flex; gap: 4px; }
-.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite ease-in-out; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: pisze 1.1s infinite var(--ease-inout); }
+/* „Spinka pisze”: kropki kolejno unoszą się i ciemnieją jak pióro prowadzone po kartce (fala, nie miganie). */
+@keyframes pisze { 0%, 70%, 100% { opacity: .3; transform: none; } 35% { opacity: 1; transform: translateY(-3px); } }
 .typing i:nth-child(2) { animation-delay: .15s; }
 .typing i:nth-child(3) { animation-delay: .3s; }
-@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 /* Stany w rozmowie: ikona w kółku i krótki tekst. Zrobione (zielony znacznik, rysuje się raz w 280 ms), błąd (czerwone
    ostrzeżenie), anulowane (szary krzyżyk). Przy ograniczonym ruchu znacznik jest od razu. */
 .msg.st .bubble { display: flex; gap: 10px; align-items: flex-start; }
@@ -818,7 +819,7 @@ input:checked + .opt-box { background: var(--accent); border-color: var(--accent
 .lead-card { background: var(--surface); border-radius: var(--r-m); box-shadow: 0 1px 2px rgba(19, 26, 42, .06), 0 14px 28px -16px rgba(19, 26, 42, .38); overflow: hidden; transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
 .lead-card .env { border-radius: 18px 18px 0 0; box-shadow: none; }
 .lead-card .env:active { transform: none; box-shadow: none; }
-.lead-card:has(> .env:active) { transform: scale(.985); transition-duration: .12s; }
+.lead-card:has(> .env:active) { transform: scale(.985); transition-duration: var(--t-press); }
 .lead-row-card + .envs { margin-top: 12px; }
 .due { border-top: 1px solid var(--env-line); }
 .due-warn { background: var(--warn-soft); border-top-color: transparent; --sig-c: var(--warn-mark); --sig-o: .7; }
@@ -940,19 +941,19 @@ input:checked + .opt-box { background: var(--accent); border-color: var(--accent
    więc informacja zostaje przy ograniczeniu ruchu i nie zależy od najechania myszą. */
 .btn, .chip, .env, .profile, .opt, .verb, .icon-btn, .round-btn, .tb-btn, .tb-avatar, .back-btn, .btn-text, .guide-list button, .tab-ic, .pt, .wal, .ec-arr, .seg button, .sheet-close {
   transition-property: transform, box-shadow, background-color, border-color, filter, color;
-  transition-duration: .16s;
-  transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+  transition-duration: var(--t-fast);
+  transition-timing-function: var(--ease-out);
 }
-.btn:active, .chip:active, .verb:active, .back-btn:active, .btn-text:active { transform: scale(.97); transition-duration: .12s; }
-.icon-btn:active, .round-btn:not([aria-disabled="true"]):active, .tb-btn:active, .tb-avatar:active, .ec-arr:not(:disabled):active { transform: scale(.92); transition-duration: .12s; }
-.env:active, .profile:active, .opt:active, .guide-list button:active, button.pt:active, .wal:active { transform: scale(.985); box-shadow: 0 1px 2px rgba(19, 26, 42, .08); transition-duration: .12s; }
-.tab:active .tab-ic { transform: scale(.9); transition-duration: .12s; }
+.btn:active, .chip:active, .verb:active, .back-btn:active, .btn-text:active { transform: scale(.97); transition-duration: var(--t-press); }
+.icon-btn:active, .round-btn:not([aria-disabled="true"]):active, .tb-btn:active, .tb-avatar:active, .ec-arr:not(:disabled):active { transform: scale(.92); transition-duration: var(--t-press); }
+.env:active, .profile:active, .opt:active, .guide-list button:active, button.pt:active, .wal:active { transform: scale(.985); box-shadow: 0 1px 2px rgba(19, 26, 42, .08); transition-duration: var(--t-press); }
+.tab:active .tab-ic { transform: scale(.9); transition-duration: var(--t-press); }
 .btn.primary:active, .icon-btn.send:active, .tab-main:active .tab-ic { filter: brightness(.9); }
 .btn.secondary:active, .chip:active, .env:active, .profile:active, .opt:active, .round-btn:not([aria-disabled="true"]):active { border-color: var(--ink); }
 .btn.ghost:active, .btn-text:active, .back-btn:active { background: var(--accent-soft); }
 .verb:active { box-shadow: inset 0 0 0 2px var(--ink); }
 .icon-btn:not(.send):active, .tb-btn:active, .sheet-close:active { background: var(--neutral-soft); }
-.seg button:active { transform: scale(.97); transition-duration: .12s; }
+.seg button:active { transform: scale(.97); transition-duration: var(--t-press); }
 .reduce-motion .seg button:active { transform: none; }
 button.row:active { background: var(--neutral-soft); }
 .btn[aria-disabled="true"]:active, .btn:disabled:active { transform: none; filter: none; }

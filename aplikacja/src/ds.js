@@ -14,11 +14,59 @@ window.APP = window.APP || {};
   const esc = (s) => A.esc(s);
   const U = (A.ui = {});
 
-  /* ---------- tokeny ruchu (te same wartości co w CSS: --t-fast, --t-panel, --ease-out) ---------- */
-  U.MOTION = { fast: 180, panel: 320, ease: 'cubic-bezier(.2,.8,.2,1)', easeIn: 'cubic-bezier(.4,0,1,1)' };
+  /*
+   * ---------- system ruchu Spinki (te same wartości co w CSS: --t-*, --ease-*) ----------
+   * Charakter: „papier na biurku”. Rzeczy wchodzą krótkim przesunięciem (8–24 px) i osiadają, nie rosną ani nie
+   * podskakują; wychodzą szybciej, niż weszły. Potwierdzenie to „zatrzask spinki”: krótkie ściśnięcie i puszczenie.
+   *   press 120 ms   wciśnięcie, zmiana stanu pod palcem
+   *   fast  180 ms   najechanie, kolor, ikona, wyjście elementu
+   *   base  240 ms   wejście elementu, rozwinięcie, wiadomość, krok kreatora
+   *   panel 320 ms   ekran, arkusz, panel, przestawienie listy
+   *   spring 480 ms  coś, co jedzie na nowe miejsce (wskaźnik zakładki, przełącznik, pasek postępu)
+   * Krzywe: ease (wejście), easeIn (wyjście), easeInOut (zmiana w miejscu), spring (jazda; sprężyna bez odbicia).
+   * Przy ograniczonym ruchu U.animate nic nie robi, a tokeny CSS mają 0 ms: stan końcowy pojawia się od razu.
+   */
+  U.MOTION = { press: 120, fast: 180, base: 240, panel: 320, spring: 480,
+    ease: 'cubic-bezier(.2,.8,.2,1)', easeIn: 'cubic-bezier(.4,0,1,1)', easeInOut: 'cubic-bezier(.4,0,.2,1)',
+    springCurve: (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)'))
+      ? 'linear(0, 0.122, 0.345, 0.552, 0.72, 0.837, 0.913, 0.957, 0.981, 0.994, 1, 1.002, 1.002, 1.002, 1.001, 1.001, 1)' : 'cubic-bezier(.22,1,.36,1)' };
   U.animate = (el, frames, ms, opts) => (el && el.animate && !A.reducedMotion()
     ? el.animate(frames, Object.assign({ duration: ms || U.MOTION.fast, easing: U.MOTION.ease }, opts || {}))
     : null);
+  // Rozwinięcie i zwinięcie (np. „Dlaczego tutaj?”): wysokość od zera do treści i z powrotem. To jedyne miejsce, gdzie
+  // animujemy wysokość, bo rozwinięcie ma przesunąć to, co jest niżej; wyjście jest szybsze niż wejście.
+  U.expand = (el) => {
+    el.hidden = false;
+    const h = el.scrollHeight;
+    const a = U.animate(el, [{ height: '0px', opacity: 0, overflow: 'hidden' }, { height: h + 'px', opacity: 1, overflow: 'hidden' }], U.MOTION.base, { easing: U.MOTION.ease });
+    return a ? a.finished.catch(() => {}) : Promise.resolve();
+  };
+  U.collapse = (el) => {
+    const h = el.offsetHeight;
+    const a = U.animate(el, [{ height: h + 'px', opacity: 1, overflow: 'hidden' }, { height: '0px', opacity: 0, overflow: 'hidden' }], U.MOTION.fast, { easing: U.MOTION.easeIn });
+    const done = () => { el.hidden = true; };
+    if (!a) { done(); return Promise.resolve(); }
+    return a.finished.then(done, done);
+  };
+  // FLIP dla list, które zmieniają kolejność po działaniu (np. opłacona należność schodzi na koniec): przed
+  // przerysowaniem zapamiętujemy położenie elementów, po nim każdy dojeżdża ze starego miejsca na nowe.
+  U.flipCapture = (sel) => { const m = new Map(); document.querySelectorAll(sel).forEach((el) => { if (el.id) m.set(el.id, el.getBoundingClientRect().top); }); return m; };
+  U.flipPlay = (before, sel) => {
+    document.querySelectorAll(sel).forEach((el) => {
+      const y = before.get(el.id);
+      if (y === undefined) return;
+      const dy = y - el.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) U.animate(el, [{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], U.MOTION.panel, { easing: U.MOTION.easeInOut });
+    });
+  };
+  // „Zatrzask spinki”: potwierdzenie zrobionej rzeczy (opłacona, zapisana, zgłoszona). Krótkie ściśnięcie i puszczenie
+  // oraz jednorazowe podświetlenie obrysem, które gaśnie w najdłuższym czasie systemu; bez podskakiwania.
+  U.snap = (el, tone) => {
+    U.animate(el, [{ transform: 'scale(1)' }, { transform: 'scale(.985)', offset: 0.35 }, { transform: 'scale(1)' }], U.MOTION.base, { easing: U.MOTION.easeInOut });
+    U.animate(el, [{ boxShadow: '0 0 0 3px ' + (tone === 'ok' ? 'var(--ok)' : 'var(--accent)') }, { boxShadow: '0 0 0 0 transparent' }], U.MOTION.spring, { easing: U.MOTION.ease });
+  };
+  // Krótkie, jednorazowe drgnięcie pola z błędem (0, −5, 4, −2, 0 px w 320 ms); błąd widać też po obrysie i tekście.
+  U.nudge = (el) => U.animate(el, [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], U.MOTION.panel, { easing: U.MOTION.ease });
   // Kaskada: elementy pojawiają się po kolei (krótki odstęp, mały ruch w górę). Tylko widoczne elementy, najwyżej `max`
   // (dalsze bez opóźnienia), żeby długie listy nie „ciągnęły się”. Przy ograniczonym ruchu nic się nie dzieje.
   U.stagger = (nodes, o) => {
@@ -165,7 +213,10 @@ window.APP = window.APP || {};
       const e = box.querySelector('.s2-err');
       const input = box.querySelector('input, select, textarea');
       box.classList.toggle('has-err', !!msg);
+      const fresh = e && msg && e.hidden;
       if (e) { e.hidden = !msg; e.textContent = msg; }
+      // Nowy błąd: komunikat wsuwa się spod pola, a pole raz drga. Poprawione pole nie dostaje ruchu (nic nie przeszkadza).
+      if (fresh) { U.animate(e, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], U.MOTION.base); U.nudge(input && box.tagName !== 'FIELDSET' ? input : box); }
       const target = box.tagName === 'FIELDSET' ? box : input;
       if (target) { if (msg) target.setAttribute('aria-invalid', 'true'); else target.removeAttribute('aria-invalid'); }
       if (msg) errors.push({ id: f.id, label: f.label, msg: msg });
@@ -177,8 +228,25 @@ window.APP = window.APP || {};
       sum.innerHTML = '<p class="s2-errsum-h">' + ic('alert', 20) + '<span>' + (errors.length === 1 ? 'Popraw jedno pole' : 'Popraw pola: ' + errors.length) + '</span></p>' +
         '<ul>' + errors.map((e) => '<li><a href="#f-' + e.id + '" data-focus="f-' + e.id + '">' + esc(e.label) + ': ' + esc(e.msg) + '</a></li>').join('') + '</ul>';
       sum.focus();
+      U.animate(sum, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], U.MOTION.base);
+      U.clearWnav(form, sum, errors[0].id);
     } else { sum.hidden = true; sum.innerHTML = ''; }
     return { ok: !errors.length, errors: errors, values: v };
+  };
+  // Komunikat pod pierwszym błędnym polem nie może zostać pod przyklejonym paskiem „Wstecz / Dalej” kreatora.
+  // Fokus zostaje na podsumowaniu: ekran przesuwa się tylko o tyle, żeby komunikat wyszedł nad pasek, i nigdy
+  // tak daleko, żeby podsumowanie uciekło za górną krawędź. Komunikat dalej w dół ekranu (poza widokiem) zostaje
+  // na swoim miejscu: prowadzi do niego link w podsumowaniu.
+  U.clearWnav = (form, sum, id) => {
+    const scr = form.closest('.screen'); const bar = scr && scr.querySelector('.s2-wnav');
+    const msg = form.querySelector('[data-field="' + id + '"] .s2-err:not([hidden])');
+    if (!bar || !msg) return;
+    requestAnimationFrame(() => {
+      const s = scr.getBoundingClientRect(), n = bar.getBoundingClientRect(), a = msg.getBoundingClientRect();
+      if (a.top >= s.bottom || a.bottom <= n.top - 8) return;
+      const by = Math.min(Math.ceil(a.bottom - n.top + 16), Math.floor(sum.getBoundingClientRect().top - s.top - 8));
+      if (by > 0) scr.scrollBy({ top: by, behavior: A.reducedMotion() ? 'auto' : 'smooth' });
+    });
   };
   // Formularze modułów nie mają adresu: Enter w polu nie przeładowuje strony (działania obsługują przyciski).
   document.addEventListener('submit', (e) => { if (e.target.closest && e.target.closest('.s2-form, .s2-search')) e.preventDefault(); });

@@ -415,12 +415,19 @@
   }
   A.ext.screens.proces = proces;
 
+  // Krok kreatora: treść wsuwa się z kierunku ruchu (dalej: z prawej, wstecz: z lewej), a bieżący odcinek paska
+  // postępu „dopełnia się” od lewej. Nagłówek i przyciski zostają na miejscu, więc nic poza treścią nie skacze.
   function goStep(n) {
+    const dir = n >= W.step ? 1 : -1;
     W.step = n;
     W.fromDraft = false;
     A.render();
     const body = document.querySelector('.proces .s2-wbody');
-    if (body) U.animate(body, [{ opacity: 0, transform: 'translateX(12px)' }, { opacity: 1, transform: 'none' }], 240);
+    if (body) U.animate(body, [{ opacity: 0, transform: 'translateX(' + (dir * 24) + 'px)' }, { opacity: 1, transform: 'none' }], U.MOTION.base, { easing: U.MOTION.ease });
+    const seg = document.querySelector('.proces .s2-stepper li.now');
+    if (seg && dir > 0) U.animate(seg, [{ transform: 'scaleX(0)', transformOrigin: '0 50%' }, { transform: 'scaleX(1)', transformOrigin: '0 50%' }], U.MOTION.spring, { easing: U.MOTION.springCurve });
+    const now = document.querySelector('.proces .s2-step-now b');
+    if (now) U.animate(now, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], U.MOTION.fast);
     const h = document.querySelector('.proces .s2-wbody h2, .proces .s2-wbody h1, .proces h1');
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: false }); }
   }

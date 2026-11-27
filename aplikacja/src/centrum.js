@@ -51,8 +51,8 @@
     if (!box) return;
     const open = t.getAttribute('aria-expanded') !== 'true';
     t.setAttribute('aria-expanded', open ? 'true' : 'false');
-    box.hidden = !open;
-    if (open) U.animate(box, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], U.MOTION.fast);
+    // Rozwinięcie i zwinięcie wysokością: wyjaśnienie odsuwa resztę listy, a przy zamknięciu zjeżdża szybciej.
+    if (open) U.expand(box); else U.collapse(box);
   };
   A.ext.acts['s2-attn-more'] = (t) => {
     const rest = document.getElementById('s2-attn-rest');
@@ -268,10 +268,23 @@
     const r = U.validate(form, f);
     if (!r.ok) return;
     const id = t.dataset.id;
+    // Oznaczenie jako opłaconej: karta zjeżdża na swoje nowe miejsce na liście (FLIP), a potem „zatrzask”
+    // potwierdzenia i pojawienie się znacznika „Opłacona w symulacji”.
+    const before = U.flipCapture('.s2-pays > li > .s2-pay');
     A.store.update((s) => { s.paid[id] = A.store.iso(T.today); s.payMethod = s.payMethod || {}; s.payMethod[id] = r.values.metoda + ' (symulacja)'; });
     U.sheet.close(true);
-    A.toast('Symulacja płatności zakończona. Żadne pieniądze nie zostały pobrane.', 'ok');
+    // Na telefonie opłacona pozycja zjeżdża pod dolną krawędź ekranu, więc komunikat mówi, która to pozycja i gdzie
+    // teraz jest. Bez przewijania: lista i to, co użytkownik ma przed oczami, zostają na miejscu.
+    const paidItem = S.payments.find((x) => x.id === id);
+    A.toast('Symulacja płatności' + (paidItem ? ' za „' + paidItem.title + '”' : '') + ' zakończona, pozycja jest teraz na dole listy. Żadne pieniądze nie zostały pobrane.', 'ok');
     A.render();
+    U.flipPlay(before, '.s2-pays > li > .s2-pay');
+    const card = document.getElementById('pay-' + id);
+    if (card) {
+      setTimeout(() => { if (card.isConnected) U.snap(card, 'ok'); }, A.reducedMotion() ? 0 : U.MOTION.panel);
+      const pill = card.querySelector('.pill-ok');
+      if (pill) U.animate(pill, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], U.MOTION.base, { delay: U.MOTION.panel, fill: 'backwards' });
+    }
   };
   A.ext.acts['pay-remind'] = (t) => {
     const p = S.payments.find((x) => x.id === t.dataset.id);

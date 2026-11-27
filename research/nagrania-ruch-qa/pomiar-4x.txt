@@ -1,0 +1,47 @@
+■ zakładka → Dokumenty
+  {"anim":9,"wtrakcie":["2× css-t transform 180ms","2× css-t color 180ms","1× waapi opacity,transform 240ms","1× waapi transform 220ms","1× css-t transform 480ms","1× waapi opacity,transform 180ms","1× css-a postac-fala 0ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":140,"wolne":1,"max":117,"dlugie":[119],"ekran_ms":179,"naglowek_ms":178,"trwaZero":8}
+■ zakładka → Usługi
+  {"anim":8,"wtrakcie":["2× css-t transform 180ms","2× css-t color 180ms","1× waapi opacity,transform 240ms","1× waapi transform 220ms","1× css-t transform 480ms","1× css-a postac-fala 0ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":139,"wolne":1,"max":67,"dlugie":[74],"ekran_ms":122,"naglowek_ms":122,"trwaZero":7}
+■ zakładka → Spinka
+  {"anim":16,"wtrakcie":["3× waapi opacity,transform,transformOrigin 220ms","2× css-t transform 180ms","2× css-t filter 180ms","2× css-t color 180ms","2× css-a postac-fala 0ms","1× waapi opacity,transform 240ms","1× waapi transform 220ms","1× css-t background-color 180ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":195,"wolne":1,"max":50,"dlugie":[52],"ekran_ms":105,"naglowek_ms":104,"trwaZero":14}
+■ zakładka → Start
+  {"anim":14,"wtrakcie":["2× waapi transform 600ms","2× css-t transform 180ms","2× css-t color 180ms","2× css-a postac-fala 0ms","1× waapi opacity,transform 240ms","1× waapi transform 220ms","1× css-t background-color 180ms","1× css-t box-shadow 180ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":139,"wolne":1,"max":67,"dlugie":[63],"ekran_ms":101,"naglowek_ms":101,"trwaZero":12}
+■ Dlaczego tutaj – otwórz
+  {"anim":2,"wtrakcie":["1× waapi height,opacity,overflow 240ms","1× css-t transform 240ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":140,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":2}
+■ Dlaczego tutaj – zamknij
+  {"anim":2,"wtrakcie":["1× waapi height,opacity,overflow 180ms","1× css-t transform 240ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":138,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":2}
+■ powiadomienia – otwórz
+  {"anim":7,"wtrakcie":["3× waapi opacity,transform 220ms","2× css-t transform 180ms","1× waapi clipPath,transform 240ms","1× css-t background-color 180ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":139,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":75,"trwaZero":7}
+■ powiadomienia – Escape
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":135,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":0}
+■ Więcej → Kalendarz (nagłówek)
+  {"anim":18,"wtrakcie":["4× css-a -ua-mix-blend-mode-plus-lighter 0ms","2× css-a -ua-view-transition-fade-in 0ms","2× css-a -ua-view-transition-fade-out 0ms","2× css-a vt-fade-out 0ms","1× css-t background-color 120ms","1× waapi opacity,transform 180ms","1× css-a -ua-view-transition-group-anim-eob-topbar 0ms","1× css-a -ua-view-transition-group-anim-eob-tabbar 0ms"],"powtorzenia":[],"nakladanie":[],"vt":1,"cls":0,"klatki":136,"wolne":1,"max":100,"dlugie":[56],"ekran_ms":133,"naglowek_ms":133,"trwaZero":2}
+■ Kalendarz → Wróć (nagłówek)
+  {"anim":3,"wtrakcie":["1× waapi opacity,transform 240ms","1× waapi opacity,transform 180ms","1× css-a postac-fala 0ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":139,"wolne":1,"max":50,"dlugie":[54],"ekran_ms":97,"naglowek_ms":96,"trwaZero":2}
+■ Dokumenty → otwórz dokument
+  {"anim":30,"wtrakcie":["8× css-a -ua-mix-blend-mode-plus-lighter 0ms","4× css-a -ua-view-transition-fade-in 0ms","4× css-a -ua-view-transition-fade-out 0ms","2× css-a vt-fade-in 0ms","2× css-a vt-fade-out 0ms","1× css-t width 200ms","1× css-t background-color 200ms","1× waapi opacity,transform 180ms"],"powtorzenia":[],"nakladanie":[],"vt":1,"cls":0,"klatki":175,"wolne":1,"max":100,"dlugie":[56],"ekran_ms":138,"naglowek_ms":138,"trwaZero":3}
+■ dokument → Wróć
+  {"anim":32,"wtrakcie":["8× css-a -ua-mix-blend-mode-plus-lighter 0ms","4× css-a -ua-view-transition-fade-in 0ms","4× css-a -ua-view-transition-fade-out 0ms","2× css-t transform 180ms","2× css-a vt-fade-out 0ms","2× css-a vt-fade-in 0ms","1× css-t background-color 180ms","1× waapi opacity,transform 180ms"],"powtorzenia":[],"nakladanie":[],"vt":1,"cls":0,"klatki":176,"wolne":1,"max":83,"dlugie":[],"ekran_ms":111,"naglowek_ms":111,"trwaZero":4}
+■ kreator: wejście
+  {"anim":2,"wtrakcie":["1× waapi opacity,transform 240ms","1× waapi opacity,transform 180ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":136,"wolne":0,"max":17,"dlugie":[],"ekran_ms":28,"naglowek_ms":28,"trwaZero":2}
+■ kreator: Dalej 1→2
+  {"anim":3,"wtrakcie":["1× waapi opacity,transform 240ms","1× waapi transform,transformOrigin 480ms","1× waapi opacity,transform 180ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":139,"wolne":0,"max":17,"dlugie":[],"ekran_ms":73,"naglowek_ms":73,"trwaZero":3}
+■ kreator: Dalej 2→3
+  {"anim":4,"wtrakcie":["1× waapi opacity,transform 240ms","1× waapi transform,transformOrigin 480ms","1× waapi opacity,transform 180ms","1× css-a s2-draw 0ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":139,"wolne":0,"max":17,"dlugie":[],"ekran_ms":81,"naglowek_ms":81,"trwaZero":3}
+■ kreator: Wstecz 3→2
+  {"anim":2,"wtrakcie":["1× waapi opacity,transform 240ms","1× waapi opacity,transform 180ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":138,"wolne":0,"max":33,"dlugie":[],"ekran_ms":87,"naglowek_ms":87,"trwaZero":2}
+■ kreator: Dalej 2→3 (ponownie)
+  {"anim":4,"wtrakcie":["1× waapi opacity,transform 240ms","1× waapi transform,transformOrigin 480ms","1× waapi opacity,transform 180ms","1× css-a s2-draw 0ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":138,"wolne":0,"max":17,"dlugie":[],"ekran_ms":70,"naglowek_ms":70,"trwaZero":3}
+■ kreator: walidacja (Dalej bez imienia)
+  {"anim":7,"wtrakcie":["2× waapi opacity,transform 240ms","2× css-t transform 180ms","2× css-t filter 180ms","1× waapi transform 320ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":157,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":7}
+■ kreator: druga walidacja (ten sam błąd)
+  {"anim":5,"wtrakcie":["2× css-t transform 180ms","2× css-t filter 180ms","1× waapi opacity,transform 240ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":157,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":5}
+■ płatności: wejście
+  {"anim":1,"wtrakcie":["1× waapi opacity,transform 240ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":135,"wolne":0,"max":17,"dlugie":[],"ekran_ms":22,"naglowek_ms":22,"trwaZero":1}
+■ płatność: arkusz
+  {"anim":7,"wtrakcie":["2× css-t transform 180ms","2× css-t filter 180ms","1× waapi transform 320ms","1× waapi opacity 320ms","1× css-a rise 0ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":138,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":6}
+■ płatność: potwierdź (FLIP + zatrzask)
+  {"anim":10,"wtrakcie":["2× waapi opacity,transform 240ms","2× waapi transform 320ms","2× css-t transform 180ms","2× css-t filter 180ms","1× waapi transform 240ms","1× waapi boxShadow 900ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":215,"wolne":1,"max":50,"dlugie":[],"ekran_ms":100,"naglowek_ms":100,"trwaZero":10}
+■ Spinka: odpowiedź z „pisze…”
+  {"anim":11,"wtrakcie":["4× css-t transform 250ms","3× waapi opacity,transform,transformOrigin 220ms","2× css-t opacity 250ms","1× waapi opacity,transform 180ms","1× waapi transform 240ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":340,"wolne":0,"max":33,"dlugie":[],"ekran_ms":null,"naglowek_ms":73,"trwaZero":11}
+błędy strony: brak

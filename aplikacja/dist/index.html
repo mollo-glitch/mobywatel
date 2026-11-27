@@ -493,10 +493,11 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
 .said.remote .ic { flex: none; }
 .typing .bubble { display: flex; align-items: center; gap: 10px; padding: 11px 15px; color: var(--muted); font-size: .9375rem; }
 .typing .dots { display: inline-flex; gap: 4px; }
-.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite ease-in-out; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: pisze 1.1s infinite var(--ease-inout); }
+/* „Spinka pisze”: kropki kolejno unoszą się i ciemnieją jak pióro prowadzone po kartce (fala, nie miganie). */
+@keyframes pisze { 0%, 70%, 100% { opacity: .3; transform: none; } 35% { opacity: 1; transform: translateY(-3px); } }
 .typing i:nth-child(2) { animation-delay: .15s; }
 .typing i:nth-child(3) { animation-delay: .3s; }
-@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 /* Stany w rozmowie: ikona w kółku i krótki tekst. Zrobione (zielony znacznik, rysuje się raz w 280 ms), błąd (czerwone
    ostrzeżenie), anulowane (szary krzyżyk). Przy ograniczonym ruchu znacznik jest od razu. */
 .msg.st .bubble { display: flex; gap: 10px; align-items: flex-start; }
@@ -831,7 +832,7 @@ input:checked + .opt-box { background: var(--accent); border-color: var(--accent
 .lead-card { background: var(--surface); border-radius: var(--r-m); box-shadow: 0 1px 2px rgba(19, 26, 42, .06), 0 14px 28px -16px rgba(19, 26, 42, .38); overflow: hidden; transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
 .lead-card .env { border-radius: 18px 18px 0 0; box-shadow: none; }
 .lead-card .env:active { transform: none; box-shadow: none; }
-.lead-card:has(> .env:active) { transform: scale(.985); transition-duration: .12s; }
+.lead-card:has(> .env:active) { transform: scale(.985); transition-duration: var(--t-press); }
 .lead-row-card + .envs { margin-top: 12px; }
 .due { border-top: 1px solid var(--env-line); }
 .due-warn { background: var(--warn-soft); border-top-color: transparent; --sig-c: var(--warn-mark); --sig-o: .7; }
@@ -953,19 +954,19 @@ input:checked + .opt-box { background: var(--accent); border-color: var(--accent
    więc informacja zostaje przy ograniczeniu ruchu i nie zależy od najechania myszą. */
 .btn, .chip, .env, .profile, .opt, .verb, .icon-btn, .round-btn, .tb-btn, .tb-avatar, .back-btn, .btn-text, .guide-list button, .tab-ic, .pt, .wal, .ec-arr, .seg button, .sheet-close {
   transition-property: transform, box-shadow, background-color, border-color, filter, color;
-  transition-duration: .16s;
-  transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+  transition-duration: var(--t-fast);
+  transition-timing-function: var(--ease-out);
 }
-.btn:active, .chip:active, .verb:active, .back-btn:active, .btn-text:active { transform: scale(.97); transition-duration: .12s; }
-.icon-btn:active, .round-btn:not([aria-disabled="true"]):active, .tb-btn:active, .tb-avatar:active, .ec-arr:not(:disabled):active { transform: scale(.92); transition-duration: .12s; }
-.env:active, .profile:active, .opt:active, .guide-list button:active, button.pt:active, .wal:active { transform: scale(.985); box-shadow: 0 1px 2px rgba(19, 26, 42, .08); transition-duration: .12s; }
-.tab:active .tab-ic { transform: scale(.9); transition-duration: .12s; }
+.btn:active, .chip:active, .verb:active, .back-btn:active, .btn-text:active { transform: scale(.97); transition-duration: var(--t-press); }
+.icon-btn:active, .round-btn:not([aria-disabled="true"]):active, .tb-btn:active, .tb-avatar:active, .ec-arr:not(:disabled):active { transform: scale(.92); transition-duration: var(--t-press); }
+.env:active, .profile:active, .opt:active, .guide-list button:active, button.pt:active, .wal:active { transform: scale(.985); box-shadow: 0 1px 2px rgba(19, 26, 42, .08); transition-duration: var(--t-press); }
+.tab:active .tab-ic { transform: scale(.9); transition-duration: var(--t-press); }
 .btn.primary:active, .icon-btn.send:active, .tab-main:active .tab-ic { filter: brightness(.9); }
 .btn.secondary:active, .chip:active, .env:active, .profile:active, .opt:active, .round-btn:not([aria-disabled="true"]):active { border-color: var(--ink); }
 .btn.ghost:active, .btn-text:active, .back-btn:active { background: var(--accent-soft); }
 .verb:active { box-shadow: inset 0 0 0 2px var(--ink); }
 .icon-btn:not(.send):active, .tb-btn:active, .sheet-close:active { background: var(--neutral-soft); }
-.seg button:active { transform: scale(.97); transition-duration: .12s; }
+.seg button:active { transform: scale(.97); transition-duration: var(--t-press); }
 .reduce-motion .seg button:active { transform: none; }
 button.row:active { background: var(--neutral-soft); }
 .btn[aria-disabled="true"]:active, .btn:disabled:active { transform: none; filter: none; }
@@ -1125,7 +1126,7 @@ button.row:active { background: var(--neutral-soft); }
 /* spinka2.css */
 /* Spinka 2.0: komponenty modułów. Kolory wyłącznie z tokenów (styles.css), ruch z tokenów niżej.
    Krótkie interakcje 150–250 ms, panele 250–400 ms, tylko transform i opacity; przy ograniczonym ruchu bez ruchu. */
-:root { --t-fast: 180ms; --t-panel: 320ms; --ease-out: cubic-bezier(.2, .8, .2, 1); --r-card: var(--r-m); --r-ctl: var(--r-m); }
+:root { --t-press: 120ms; --t-fast: 180ms; --t-base: 240ms; --t-panel: 320ms; --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-in: cubic-bezier(.4, 0, 1, 1); --ease-inout: cubic-bezier(.4, 0, .2, 1); --r-card: var(--r-m); --r-ctl: var(--r-m); }
 /* Sprężyna bez wyraźnego odbicia (SwiftUI spring 0.35 s, tłumienie 0.88, przeliczona na krzywą linear(); patrz
    research/notatki/Ruch i interfejs/ruch.md). Dla elementów, które „jadą” na nowe miejsce: wskaźnik zakładki,
    przełącznik widoku. Przeglądarki bez linear() biorą zwykłą krzywą wyjścia. */
@@ -1133,7 +1134,6 @@ button.row:active { background: var(--neutral-soft); }
 @supports (transition-timing-function: linear(0, 1)) {
   :root { --ease-spring: linear(0, 0.122, 0.345, 0.552, 0.72, 0.837, 0.913, 0.957, 0.981, 0.994, 1, 1.002, 1.002, 1.002, 1.001, 1.001, 1); }
 }
-.reduce-motion { --t-fast: 0ms; --t-panel: 0ms; }
 
 /* ---------- drobne elementy ---------- */
 .seg.seg3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1786,6 +1786,22 @@ body.at-gate #guide-content { display: none; }
 /* Plan rozmowy ze Spinką: przebyte etapy w granacie (jak w kreatorze), zamiast zieleni. */
 .seg-bar i.on { background: var(--granat); }
 .me-hero { background-position: right -110px top -70px, 0 0; }
+
+/* System ruchu: opis w ds.js (U.MOTION). Przy ograniczonym ruchu wszystkie tokeny czasu mają 0 ms
+   (na końcu pliku, żeby wygrać z deklaracjami :root powyżej). */
+html.reduce-motion { --t-press: 0ms; --t-fast: 0ms; --t-base: 0ms; --t-panel: 0ms; --t-spring: 0ms; }
+@media (prefers-reduced-motion: reduce) { html { --t-press: 0ms; --t-fast: 0ms; --t-base: 0ms; --t-panel: 0ms; --t-spring: 0ms; } }
+
+/* ---------- Ruch, runda 3: mikrointerakcje ----------
+   Wysyłanie wiadomości: strzałka w przycisku na chwilę „odlatuje” w górę przy wciśnięciu. Pole wpisywania: obrys fokusu
+   przenika się (bez skoku). Wiersze list: tło przy wciśnięciu w 120 ms. Wszystko na tokenach z ds.js / :root. */
+.icon-btn.send .ic { transition: transform var(--t-press) var(--ease-out); }
+.icon-btn.send:active .ic { transform: translate(1px, -3px); }
+.ask-one, .chat-input, .s2-search, .si-input { transition: border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
+button.row, .s2-svc, .msg-row { transition: background-color var(--t-press) var(--ease-out); }
+.s2-why-btn .ic { transition: transform var(--t-base) var(--ease-out); }
+.pbar-fill { transition: transform var(--t-spring) var(--ease-spring); }
+html.reduce-motion .typing i { animation: none; opacity: .6; }
 </style>
 </head>
 <body>
@@ -4518,11 +4534,59 @@ window.APP = window.APP || {};
   const esc = (s) => A.esc(s);
   const U = (A.ui = {});
 
-  /* ---------- tokeny ruchu (te same wartości co w CSS: --t-fast, --t-panel, --ease-out) ---------- */
-  U.MOTION = { fast: 180, panel: 320, ease: 'cubic-bezier(.2,.8,.2,1)', easeIn: 'cubic-bezier(.4,0,1,1)' };
+  /*
+   * ---------- system ruchu Spinki (te same wartości co w CSS: --t-*, --ease-*) ----------
+   * Charakter: „papier na biurku”. Rzeczy wchodzą krótkim przesunięciem (8–24 px) i osiadają, nie rosną ani nie
+   * podskakują; wychodzą szybciej, niż weszły. Potwierdzenie to „zatrzask spinki”: krótkie ściśnięcie i puszczenie.
+   *   press 120 ms   wciśnięcie, zmiana stanu pod palcem
+   *   fast  180 ms   najechanie, kolor, ikona, wyjście elementu
+   *   base  240 ms   wejście elementu, rozwinięcie, wiadomość, krok kreatora
+   *   panel 320 ms   ekran, arkusz, panel, przestawienie listy
+   *   spring 480 ms  coś, co jedzie na nowe miejsce (wskaźnik zakładki, przełącznik, pasek postępu)
+   * Krzywe: ease (wejście), easeIn (wyjście), easeInOut (zmiana w miejscu), spring (jazda; sprężyna bez odbicia).
+   * Przy ograniczonym ruchu U.animate nic nie robi, a tokeny CSS mają 0 ms: stan końcowy pojawia się od razu.
+   */
+  U.MOTION = { press: 120, fast: 180, base: 240, panel: 320, spring: 480,
+    ease: 'cubic-bezier(.2,.8,.2,1)', easeIn: 'cubic-bezier(.4,0,1,1)', easeInOut: 'cubic-bezier(.4,0,.2,1)',
+    springCurve: (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)'))
+      ? 'linear(0, 0.122, 0.345, 0.552, 0.72, 0.837, 0.913, 0.957, 0.981, 0.994, 1, 1.002, 1.002, 1.002, 1.001, 1.001, 1)' : 'cubic-bezier(.22,1,.36,1)' };
   U.animate = (el, frames, ms, opts) => (el && el.animate && !A.reducedMotion()
     ? el.animate(frames, Object.assign({ duration: ms || U.MOTION.fast, easing: U.MOTION.ease }, opts || {}))
     : null);
+  // Rozwinięcie i zwinięcie (np. „Dlaczego tutaj?”): wysokość od zera do treści i z powrotem. To jedyne miejsce, gdzie
+  // animujemy wysokość, bo rozwinięcie ma przesunąć to, co jest niżej; wyjście jest szybsze niż wejście.
+  U.expand = (el) => {
+    el.hidden = false;
+    const h = el.scrollHeight;
+    const a = U.animate(el, [{ height: '0px', opacity: 0, overflow: 'hidden' }, { height: h + 'px', opacity: 1, overflow: 'hidden' }], U.MOTION.base, { easing: U.MOTION.ease });
+    return a ? a.finished.catch(() => {}) : Promise.resolve();
+  };
+  U.collapse = (el) => {
+    const h = el.offsetHeight;
+    const a = U.animate(el, [{ height: h + 'px', opacity: 1, overflow: 'hidden' }, { height: '0px', opacity: 0, overflow: 'hidden' }], U.MOTION.fast, { easing: U.MOTION.easeIn });
+    const done = () => { el.hidden = true; };
+    if (!a) { done(); return Promise.resolve(); }
+    return a.finished.then(done, done);
+  };
+  // FLIP dla list, które zmieniają kolejność po działaniu (np. opłacona należność schodzi na koniec): przed
+  // przerysowaniem zapamiętujemy położenie elementów, po nim każdy dojeżdża ze starego miejsca na nowe.
+  U.flipCapture = (sel) => { const m = new Map(); document.querySelectorAll(sel).forEach((el) => { if (el.id) m.set(el.id, el.getBoundingClientRect().top); }); return m; };
+  U.flipPlay = (before, sel) => {
+    document.querySelectorAll(sel).forEach((el) => {
+      const y = before.get(el.id);
+      if (y === undefined) return;
+      const dy = y - el.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) U.animate(el, [{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], U.MOTION.panel, { easing: U.MOTION.easeInOut });
+    });
+  };
+  // „Zatrzask spinki”: potwierdzenie zrobionej rzeczy (opłacona, zapisana, zgłoszona). Krótkie ściśnięcie i puszczenie
+  // oraz jednorazowe podświetlenie obrysem, które gaśnie w najdłuższym czasie systemu; bez podskakiwania.
+  U.snap = (el, tone) => {
+    U.animate(el, [{ transform: 'scale(1)' }, { transform: 'scale(.985)', offset: 0.35 }, { transform: 'scale(1)' }], U.MOTION.base, { easing: U.MOTION.easeInOut });
+    U.animate(el, [{ boxShadow: '0 0 0 3px ' + (tone === 'ok' ? 'var(--ok)' : 'var(--accent)') }, { boxShadow: '0 0 0 0 transparent' }], U.MOTION.spring, { easing: U.MOTION.ease });
+  };
+  // Krótkie, jednorazowe drgnięcie pola z błędem (0, −5, 4, −2, 0 px w 320 ms); błąd widać też po obrysie i tekście.
+  U.nudge = (el) => U.animate(el, [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], U.MOTION.panel, { easing: U.MOTION.ease });
   // Kaskada: elementy pojawiają się po kolei (krótki odstęp, mały ruch w górę). Tylko widoczne elementy, najwyżej `max`
   // (dalsze bez opóźnienia), żeby długie listy nie „ciągnęły się”. Przy ograniczonym ruchu nic się nie dzieje.
   U.stagger = (nodes, o) => {
@@ -4669,7 +4733,10 @@ window.APP = window.APP || {};
       const e = box.querySelector('.s2-err');
       const input = box.querySelector('input, select, textarea');
       box.classList.toggle('has-err', !!msg);
+      const fresh = e && msg && e.hidden;
       if (e) { e.hidden = !msg; e.textContent = msg; }
+      // Nowy błąd: komunikat wsuwa się spod pola, a pole raz drga. Poprawione pole nie dostaje ruchu (nic nie przeszkadza).
+      if (fresh) { U.animate(e, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], U.MOTION.base); U.nudge(input && box.tagName !== 'FIELDSET' ? input : box); }
       const target = box.tagName === 'FIELDSET' ? box : input;
       if (target) { if (msg) target.setAttribute('aria-invalid', 'true'); else target.removeAttribute('aria-invalid'); }
       if (msg) errors.push({ id: f.id, label: f.label, msg: msg });
@@ -4681,8 +4748,25 @@ window.APP = window.APP || {};
       sum.innerHTML = '<p class="s2-errsum-h">' + ic('alert', 20) + '<span>' + (errors.length === 1 ? 'Popraw jedno pole' : 'Popraw pola: ' + errors.length) + '</span></p>' +
         '<ul>' + errors.map((e) => '<li><a href="#f-' + e.id + '" data-focus="f-' + e.id + '">' + esc(e.label) + ': ' + esc(e.msg) + '</a></li>').join('') + '</ul>';
       sum.focus();
+      U.animate(sum, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], U.MOTION.base);
+      U.clearWnav(form, sum, errors[0].id);
     } else { sum.hidden = true; sum.innerHTML = ''; }
     return { ok: !errors.length, errors: errors, values: v };
+  };
+  // Komunikat pod pierwszym błędnym polem nie może zostać pod przyklejonym paskiem „Wstecz / Dalej” kreatora.
+  // Fokus zostaje na podsumowaniu: ekran przesuwa się tylko o tyle, żeby komunikat wyszedł nad pasek, i nigdy
+  // tak daleko, żeby podsumowanie uciekło za górną krawędź. Komunikat dalej w dół ekranu (poza widokiem) zostaje
+  // na swoim miejscu: prowadzi do niego link w podsumowaniu.
+  U.clearWnav = (form, sum, id) => {
+    const scr = form.closest('.screen'); const bar = scr && scr.querySelector('.s2-wnav');
+    const msg = form.querySelector('[data-field="' + id + '"] .s2-err:not([hidden])');
+    if (!bar || !msg) return;
+    requestAnimationFrame(() => {
+      const s = scr.getBoundingClientRect(), n = bar.getBoundingClientRect(), a = msg.getBoundingClientRect();
+      if (a.top >= s.bottom || a.bottom <= n.top - 8) return;
+      const by = Math.min(Math.ceil(a.bottom - n.top + 16), Math.floor(sum.getBoundingClientRect().top - s.top - 8));
+      if (by > 0) scr.scrollBy({ top: by, behavior: A.reducedMotion() ? 'auto' : 'smooth' });
+    });
   };
   // Formularze modułów nie mają adresu: Enter w polu nie przeładowuje strony (działania obsługują przyciski).
   document.addEventListener('submit', (e) => { if (e.target.closest && e.target.closest('.s2-form, .s2-search')) e.preventDefault(); });
@@ -5087,12 +5171,12 @@ window.APP = window.APP || {};
     t.innerHTML = ic(kind === 'ok' ? 'check' : 'info', 20) + '<span>' + esc(text) + '</span>';
     t.getAnimations().forEach((a) => a.cancel());
     t.hidden = false;
-    if (!was && !A.reducedMotion()) t.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (!was && !A.reducedMotion()) t.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       const hide = () => { if (my === toastSeq) t.hidden = true; };
       if (A.reducedMotion()) hide();
-      else t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(hide, hide);
+      else t.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(4px)' }], { duration: 180, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished.then(hide, hide);
     }, 5200);
   };
 
@@ -5451,7 +5535,10 @@ window.APP = window.APP || {};
     if (old === view && m.children.length === 1) return;
     m.replaceChildren(view);
     if (!dir || !old || old === view) return;
-    view.animate([{ opacity: .7, transform: 'translateX(' + (dir * 20) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    // Zmiana ekranu: treść wsuwa się z kierunku nawigacji (zakładka dalej w pasku albo wejście głębiej: z prawej;
+    // wstecz: z lewej) i osiada. Krótko (240 ms) i nisko (16 px), bez skalowania; nagłówek i pasek zostają na miejscu.
+    const M = A.ui ? A.ui.MOTION : { base: 240, ease: 'cubic-bezier(.2,.8,.2,1)' };
+    view.animate([{ opacity: .35, transform: 'translateX(' + (dir * 16) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: M.base, easing: M.ease });
   }
 
   /*
@@ -5727,7 +5814,8 @@ window.APP = window.APP || {};
 
   // Karta pod przyciskiem w nagłówku (podgląd profilu, wiadomości) rozwija się w dół spod przycisku. Widoczna część jest
   // od pierwszej klatki nieprzezroczysta, więc tekst karty nie prześwituje przez to, co leży pod nią (bez przenikania).
-  A.dropIn = (c) => c.animate([{ clipPath: 'inset(0 0 100% 0 round 20px)', transform: 'translateY(-4px)' }, { clipPath: 'inset(0 0 0 0 round 20px)', transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  // Panel spod nagłówka (powiadomienia, profil) rozwija się jak kartka wysuwana z teczki: odsłonięcie od góry, 240 ms.
+  A.dropIn = (c) => c.animate([{ clipPath: 'inset(0 0 100% 0 round 20px)', transform: 'translateY(-4px)' }, { clipPath: 'inset(0 0 0 0 round 20px)', transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
 
   /*
    * Szybki podgląd profilu pod inicjałami na Starcie: imię i nazwisko, miasto, zamaskowany PESEL i stan sprawy
@@ -5881,7 +5969,7 @@ window.APP = window.APP || {};
       c.hidden = false;
       fit();
       b.setAttribute('aria-expanded', 'true');
-      if (!A.reducedMotion()) A.dropIn(c);
+      if (!A.reducedMotion()) { A.dropIn(c); if (A.ui) A.ui.stagger(c.querySelectorAll('.msgs-list > li'), { y: 6, ms: A.ui.MOTION.base, step: 30, delay: 60, max: 5 }); }
     }
     function close(focusBack) {
       const b = btn();
@@ -5920,9 +6008,17 @@ window.APP = window.APP || {};
     return { click: () => (isOpen() ? close() : open()), close, isOpen };
   })();
 
+  let lastTopKind = null;
   function renderTopbar(r) {
     Peek.close();
     const tb = $('#topbar');
+    // Nagłówek zostaje na miejscu; gdy zmienia się jego rodzaj (powitanie, znak, „Wróć”), lewa część krótko się przenika.
+    // Przy przejściu wspólnego elementu (View Transition) przeglądarka już przenika cały nagłówek: drugie przenikanie
+    // opóźniałoby „Wróć”, więc wtedy go nie ma.
+    const kind = TABS.includes(r.name) && stack.length === 1 ? (r.name === 'start' ? 'home' : 'root') : 'back';
+    const changed = lastTopKind !== null && kind !== lastTopKind && !document.documentElement.classList.contains('vt-shared');
+    lastTopKind = kind;
+    requestAnimationFrame(() => { const lead = changed && tb.firstElementChild; if (lead && A.ui) A.ui.animate(lead, [{ opacity: 0, transform: 'translateX(' + (kind === 'back' ? 8 : -8) + 'px)' }, { opacity: 1, transform: 'none' }], A.ui.MOTION.fast); });
     const root = TABS.includes(r.name) && stack.length === 1;
     const n = A.newCount();
     const home = root && r.name === 'start';
@@ -7734,8 +7830,8 @@ window.APP = window.APP || {};
     if (!box) return;
     const open = t.getAttribute('aria-expanded') !== 'true';
     t.setAttribute('aria-expanded', open ? 'true' : 'false');
-    box.hidden = !open;
-    if (open) U.animate(box, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], U.MOTION.fast);
+    // Rozwinięcie i zwinięcie wysokością: wyjaśnienie odsuwa resztę listy, a przy zamknięciu zjeżdża szybciej.
+    if (open) U.expand(box); else U.collapse(box);
   };
   A.ext.acts['s2-attn-more'] = (t) => {
     const rest = document.getElementById('s2-attn-rest');
@@ -7951,10 +8047,23 @@ window.APP = window.APP || {};
     const r = U.validate(form, f);
     if (!r.ok) return;
     const id = t.dataset.id;
+    // Oznaczenie jako opłaconej: karta zjeżdża na swoje nowe miejsce na liście (FLIP), a potem „zatrzask”
+    // potwierdzenia i pojawienie się znacznika „Opłacona w symulacji”.
+    const before = U.flipCapture('.s2-pays > li > .s2-pay');
     A.store.update((s) => { s.paid[id] = A.store.iso(T.today); s.payMethod = s.payMethod || {}; s.payMethod[id] = r.values.metoda + ' (symulacja)'; });
     U.sheet.close(true);
-    A.toast('Symulacja płatności zakończona. Żadne pieniądze nie zostały pobrane.', 'ok');
+    // Na telefonie opłacona pozycja zjeżdża pod dolną krawędź ekranu, więc komunikat mówi, która to pozycja i gdzie
+    // teraz jest. Bez przewijania: lista i to, co użytkownik ma przed oczami, zostają na miejscu.
+    const paidItem = S.payments.find((x) => x.id === id);
+    A.toast('Symulacja płatności' + (paidItem ? ' za „' + paidItem.title + '”' : '') + ' zakończona, pozycja jest teraz na dole listy. Żadne pieniądze nie zostały pobrane.', 'ok');
     A.render();
+    U.flipPlay(before, '.s2-pays > li > .s2-pay');
+    const card = document.getElementById('pay-' + id);
+    if (card) {
+      setTimeout(() => { if (card.isConnected) U.snap(card, 'ok'); }, A.reducedMotion() ? 0 : U.MOTION.panel);
+      const pill = card.querySelector('.pill-ok');
+      if (pill) U.animate(pill, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], U.MOTION.base, { delay: U.MOTION.panel, fill: 'backwards' });
+    }
   };
   A.ext.acts['pay-remind'] = (t) => {
     const p = S.payments.find((x) => x.id === t.dataset.id);
@@ -8756,12 +8865,19 @@ window.APP = window.APP || {};
   }
   A.ext.screens.proces = proces;
 
+  // Krok kreatora: treść wsuwa się z kierunku ruchu (dalej: z prawej, wstecz: z lewej), a bieżący odcinek paska
+  // postępu „dopełnia się” od lewej. Nagłówek i przyciski zostają na miejscu, więc nic poza treścią nie skacze.
   function goStep(n) {
+    const dir = n >= W.step ? 1 : -1;
     W.step = n;
     W.fromDraft = false;
     A.render();
     const body = document.querySelector('.proces .s2-wbody');
-    if (body) U.animate(body, [{ opacity: 0, transform: 'translateX(12px)' }, { opacity: 1, transform: 'none' }], 240);
+    if (body) U.animate(body, [{ opacity: 0, transform: 'translateX(' + (dir * 24) + 'px)' }, { opacity: 1, transform: 'none' }], U.MOTION.base, { easing: U.MOTION.ease });
+    const seg = document.querySelector('.proces .s2-stepper li.now');
+    if (seg && dir > 0) U.animate(seg, [{ transform: 'scaleX(0)', transformOrigin: '0 50%' }, { transform: 'scaleX(1)', transformOrigin: '0 50%' }], U.MOTION.spring, { easing: U.MOTION.springCurve });
+    const now = document.querySelector('.proces .s2-step-now b');
+    if (now) U.animate(now, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], U.MOTION.fast);
     const h = document.querySelector('.proces .s2-wbody h2, .proces .s2-wbody h1, .proces h1');
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: false }); }
   }

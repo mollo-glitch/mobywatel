@@ -1,6 +1,6 @@
 /* Spinka 2.0: komponenty modułów. Kolory wyłącznie z tokenów (styles.css), ruch z tokenów niżej.
    Krótkie interakcje 150–250 ms, panele 250–400 ms, tylko transform i opacity; przy ograniczonym ruchu bez ruchu. */
-:root { --t-fast: 180ms; --t-panel: 320ms; --ease-out: cubic-bezier(.2, .8, .2, 1); --r-card: var(--r-m); --r-ctl: var(--r-m); }
+:root { --t-press: 120ms; --t-fast: 180ms; --t-base: 240ms; --t-panel: 320ms; --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-in: cubic-bezier(.4, 0, 1, 1); --ease-inout: cubic-bezier(.4, 0, .2, 1); --r-card: var(--r-m); --r-ctl: var(--r-m); }
 /* Sprężyna bez wyraźnego odbicia (SwiftUI spring 0.35 s, tłumienie 0.88, przeliczona na krzywą linear(); patrz
    research/notatki/Ruch i interfejs/ruch.md). Dla elementów, które „jadą” na nowe miejsce: wskaźnik zakładki,
    przełącznik widoku. Przeglądarki bez linear() biorą zwykłą krzywą wyjścia. */
@@ -8,7 +8,6 @@
 @supports (transition-timing-function: linear(0, 1)) {
   :root { --ease-spring: linear(0, 0.122, 0.345, 0.552, 0.72, 0.837, 0.913, 0.957, 0.981, 0.994, 1, 1.002, 1.002, 1.002, 1.001, 1.001, 1); }
 }
-.reduce-motion { --t-fast: 0ms; --t-panel: 0ms; }
 
 /* ---------- drobne elementy ---------- */
 .seg.seg3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -661,3 +660,19 @@ body.at-gate #guide-content { display: none; }
 /* Plan rozmowy ze Spinką: przebyte etapy w granacie (jak w kreatorze), zamiast zieleni. */
 .seg-bar i.on { background: var(--granat); }
 .me-hero { background-position: right -110px top -70px, 0 0; }
+
+/* System ruchu: opis w ds.js (U.MOTION). Przy ograniczonym ruchu wszystkie tokeny czasu mają 0 ms
+   (na końcu pliku, żeby wygrać z deklaracjami :root powyżej). */
+html.reduce-motion { --t-press: 0ms; --t-fast: 0ms; --t-base: 0ms; --t-panel: 0ms; --t-spring: 0ms; }
+@media (prefers-reduced-motion: reduce) { html { --t-press: 0ms; --t-fast: 0ms; --t-base: 0ms; --t-panel: 0ms; --t-spring: 0ms; } }
+
+/* ---------- Ruch, runda 3: mikrointerakcje ----------
+   Wysyłanie wiadomości: strzałka w przycisku na chwilę „odlatuje” w górę przy wciśnięciu. Pole wpisywania: obrys fokusu
+   przenika się (bez skoku). Wiersze list: tło przy wciśnięciu w 120 ms. Wszystko na tokenach z ds.js / :root. */
+.icon-btn.send .ic { transition: transform var(--t-press) var(--ease-out); }
+.icon-btn.send:active .ic { transform: translate(1px, -3px); }
+.ask-one, .chat-input, .s2-search, .si-input { transition: border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out); }
+button.row, .s2-svc, .msg-row { transition: background-color var(--t-press) var(--ease-out); }
+.s2-why-btn .ic { transition: transform var(--t-base) var(--ease-out); }
+.pbar-fill { transition: transform var(--t-spring) var(--ease-spring); }
+html.reduce-motion .typing i { animation: none; opacity: .6; }

@@ -4,12 +4,24 @@ Klikalny prototyp koncepcyjny. Aplikacja zaczyna od pytania „Co chcesz załatw
 
 > Nazwa mObywatel i wizerunek godła RP są użyte wyłącznie do prezentacji koncepcji na mObywatel Challenge. To nie jest oficjalna aplikacja mObywatel ani usługa administracji publicznej. Osoby, dokumenty, pisma i instytucje są fikcyjne. Prototyp nie łączy się z żadnym rejestrem, niczego nie wysyła i nie ma prawdziwego logowania.
 
+## Ruch: system, przegląd w przeglądarce i runda końcowa (27.11.2026)
+
+- Jeden system ruchu: czasy 120 / 180 / 240 / 320 / 480 ms i cztery krzywe, te same w CSS (`--t-*`, `--ease-*`) i w JS
+  (`A.ui.MOTION` w `src/ds.js`); charakter „papieru na biurku”; przy ograniczonym ruchu wszystkie czasy 0 ms.
+- Kierunkowe kroki kreatora i dopełnianie paska postępu, ruch błędów walidacji, rozwijanie „Dlaczego tutaj?”, przestawienie
+  opłaconej należności (FLIP), kaskada powiadomień, ciągłość nagłówka, fala „Spinka pisze”.
+- Komunikat błędu kreatora nie chowa się pod przyklejonym paskiem „Wstecz / Dalej”; komunikat po symulacji płatności
+  nazywa opłaconą pozycję.
+- Build `1b4f895a`. Testy: system ruchu 20/20, Spinka 2.0 62/62, regresja 40/40, logowanie i ruch 34/34, atrapa
+  Workers AI 12/12, strona 83/83, otwarcie 28/28, ścieżki 12/12, stopka 14/14. Szczegóły:
+  `../research/MOTION_DESIGN_IMPLEMENTATION.md`, `../research/MOTION_QA_REPORT.md`.
+
 ## Tożsamość, runda 2: nowoczesny polski design obywatelski (26.11.2026)
 
 - Biel, czerwień i granat; biało-czerwona krawędź pod paskiem prototypu; antykwa Półtawskiego w nagłówkach;
   gilosz, mikrodruk i pióra skrzydła (bez orła, korony i tarczy) jako język graficzny; karty dokumentów jak papier
   zabezpieczony. Motywy rysuje `src/icons.js` (`A.motif`). Kierunek i granice prawne: `../research/VISUAL_IDENTITY_DIRECTION.md`.
-- Build `2b41711c`. Testy: Spinka 2.0 62/62, regresja 40/40, logowanie i ruch 34/34, atrapa Workers AI 12/12,
+- Build `2b41711c` (poprzedni). Testy: Spinka 2.0 62/62, regresja 40/40, logowanie i ruch 34/34, atrapa Workers AI 12/12,
   strona 83/83, otwarcie 28/28, ścieżki 12/12, stopka 14/14. Szczegóły: `../research/VISUAL_IDENTITY_IMPLEMENTATION.md`.
 
 ## Runda porządkowa: Spinka jako jedyna marka (26.11.2026)
