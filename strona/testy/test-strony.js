@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const cryp
 const [, , P1, P2, AXE_PATH] = process.argv;
 const A = 'http://127.0.0.1:' + P1; const B = 'http://127.0.0.1:' + P2;
 const AXE = fs.readFileSync(AXE_PATH || require.resolve('axe-core/axe.min.js'), 'utf8');
-const APLIKACJA_MD5 = '1b4f895a155ed915d4b60a1d06320f4f'; // ruch: system, QA i runda końcowa (poprzednio 2b41711c tożsamość, fb14cae4 runda porządkowa)
+const APLIKACJA_MD5 = 'eb3ee7eb1f9e23dfb0bdca41bf32002d'; // runda przedpremierowa (poprzednio 1b4f895a ruch, 2b41711c tożsamość)
 const R = []; const ok = (co, w, sz) => R.push({ co, ok: !!w, sz });
 const H = { 320: 568, 390: 844, 1280: 800 };
 // Elementy jeszcze nieodsłonięte (30% krycia do chwili wejścia w widok: .odslona i etapy sekwencji .stan) pomijamy; po odsłonięciu axe sprawdza je w pełnym kolorze.

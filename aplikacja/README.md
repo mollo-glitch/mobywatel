@@ -10,9 +10,10 @@ Klikalny prototyp koncepcyjny. Aplikacja zaczyna od pytania „Co chcesz załatw
   (`A.ui.MOTION` w `src/ds.js`); charakter „papieru na biurku”; przy ograniczonym ruchu wszystkie czasy 0 ms.
 - Kierunkowe kroki kreatora i dopełnianie paska postępu, ruch błędów walidacji, rozwijanie „Dlaczego tutaj?”, przestawienie
   opłaconej należności (FLIP), kaskada powiadomień, ciągłość nagłówka, fala „Spinka pisze”.
-- Komunikat błędu kreatora nie chowa się pod przyklejonym paskiem „Wstecz / Dalej”; komunikat po symulacji płatności
-  nazywa opłaconą pozycję.
-- Build `1b4f895a`. Testy: system ruchu 20/20, Spinka 2.0 62/62, regresja 40/40, logowanie i ruch 34/34, atrapa
+- Komunikat błędu kreatora nie chowa się pod przyklejonym paskiem „Wstecz / Dalej”; opłacona w symulacji pozycja
+  zmienia się w miejscu (znacznik „Opłacona w symulacji”, kwota do zapłaty w komunikacie); karty płatności znów pokazują
+  termin; karta dokumentu po przewinięciu szczegółów ląduje dokładnie na swoim miejscu.
+- Build `eb3ee7eb`. Testy: system ruchu 22/22, Spinka 2.0 62/62, regresja 40/40, logowanie i ruch 34/34, atrapa
   Workers AI 12/12, strona 83/83, otwarcie 28/28, ścieżki 12/12, stopka 14/14. Szczegóły:
   `../research/MOTION_DESIGN_IMPLEMENTATION.md`, `../research/MOTION_QA_REPORT.md`.
 

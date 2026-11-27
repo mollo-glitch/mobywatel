@@ -549,11 +549,14 @@
     }
     // Powrót bez View Transition API: kopia karty szczegółów powstaje przed podmianą ekranu. Dokument leci jako sama
     // karta (flyCard, landCard); inne karty jako kontener (land).
-    const card = kind === 'pop' && !fallback && doc ? flyCard(from, first) : null;
+    // Karta dokumentu leci w pełnym rozmiarze, przycięta na starcie do części, którą było widać (szczegóły mogły być
+    // przewinięte): wtedy ląduje dokładnie na karcie w karuzeli, a nie przesunięta o schowaną część.
+    const full = doc ? from.getBoundingClientRect() : null;
+    const card = kind === 'pop' && !fallback && doc ? flyCard(from, full, first) : null;
     const copy = kind === 'pop' && !fallback && !doc ? flyCopy(from, first) : null;
     update();
     if (fallback) fallback(first, radius, to());
-    else if (card) landCard(card, first, to());
+    else if (card) landCard(card, full, to());
     else if (copy) land(copy, to());
     else if (doc) flipCard(first, to());
     else flip(first, radius, to());
@@ -561,14 +564,23 @@
 
   // Kopia karty dokumentu do lotu nad ekranem: bez identyfikatorów, niedostępna dla czytnika i dotyku, przypięta
   // w miejscu oryginału, z tą samą szerokością (--cw), od której karta skaluje treść.
-  function flyCard(el, r) {
+  // vis (opcjonalnie): widoczna część karty, gdy jest częściowo schowana w przewijanym ekranie. Kopia ma wtedy pełny
+  // rozmiar karty, a przycięcie (clip-path) pokazuje tylko tę część; landCard otwiera przycięcie w trakcie lotu.
+  function flyCard(el, r, vis) {
     const c = el.cloneNode(true);
     c.removeAttribute('id');
     c.setAttribute('aria-hidden', 'true');
     c.inert = true;
-    const cw = getComputedStyle(el).getPropertyValue('--cw');
-    Object.assign(c.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', zIndex: '40', pointerEvents: 'none', transform: 'none', viewTransitionName: '', boxShadow: getComputedStyle(el).boxShadow });
+    const cs = getComputedStyle(el);
+    const cw = cs.getPropertyValue('--cw');
+    Object.assign(c.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', zIndex: '40', pointerEvents: 'none', transform: 'none', viewTransitionName: '', boxShadow: cs.boxShadow });
     if (cw) c.style.setProperty('--cw', cw);
+    if (vis) {
+      const px = (n) => Math.max(0, Math.round(n)) + 'px';
+      c._clip = ['inset(' + [px(vis.top - r.top), px(r.right - vis.right), px(r.bottom - vis.bottom), px(vis.left - r.left)].join(' ') + ' round 0px)',
+        'inset(0px 0px 0px 0px round ' + (parseFloat(cs.borderTopLeftRadius) || 0) + 'px)'];
+      c.style.clipPath = c._clip[0];
+    }
     document.body.appendChild(c);
     return c;
   }
@@ -585,8 +597,9 @@
     // Miejsce docelowe jest niewidoczne do 75% lotu (animacja, nie zegar: zgadza się także przy spowolnieniu).
     target.animate([{ opacity: 0 }, { opacity: 0, offset: .75 }, { opacity: 1 }], { duration: D });
     // Krzywa tylko na odcinku lotu (do 80%); całość liniowo, żeby kopia nie zaczęła gasnąć, zanim pojawi się cel.
-    c.animate([{ transformOrigin: '50% 50%', transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.8,.2,1)' }, { transformOrigin: '50% 50%', transform: end, opacity: 1, offset: .8 }, { transformOrigin: '50% 50%', transform: end, opacity: 0 }], { duration: D, fill: 'forwards' })
-      .finished.then(done, done);
+    const k = [{ transformOrigin: '50% 50%', transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.8,.2,1)' }, { transformOrigin: '50% 50%', transform: end, opacity: 1, offset: .8 }, { transformOrigin: '50% 50%', transform: end, opacity: 0 }];
+    if (c._clip) { k[0].clipPath = c._clip[0]; k[1].clipPath = c._clip[1]; k[2].clipPath = c._clip[1]; }
+    c.animate(k, { duration: D, fill: 'forwards' }).finished.then(done, done);
   }
 
   // Kontener do lotu nad ekranem: biała karta z cieniem (jak kontener View Transition), a w niej kopia elementu bez

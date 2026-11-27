@@ -6,6 +6,8 @@
 // bez udziału użytkownika i to, że przy ograniczonym ruchu stan końcowy pojawia się od razu i nic się nie rusza.
 // Po przeglądzie (QA ruchu): komunikat błędu kreatora nie chowa się pod przyklejonym paskiem „Wstecz / Dalej”.
 // Runda końcowa: komunikat po płatności nazywa opłaconą pozycję; przy View Transition nagłówek bez drugiego przenikania.
+// Runda przedpremierowa: opłacona pozycja zmienia się w miejscu; karta dokumentu po przewinięciu szczegółów ląduje
+// dokładnie na karcie w karuzeli; nagłówek gotowy po 150 ms.
 const { chromium } = require('playwright');
 const [, , PORT] = process.argv;
 const BASE = 'http://127.0.0.1:' + (PORT || '8300') + '/index.html';
@@ -67,20 +69,24 @@ async function open(b, rm) {
   const wc2 = await p.evaluate(() => { const b = document.querySelector('.s2-attn-item .s2-why-btn'); return document.getElementById(b.getAttribute('aria-controls')).hidden; });
   ok('„Dlaczego tutaj?”: rozwija się wysokością (od 0), zwija szybciej i na końcu jest ukryte; aria-expanded od razu', /^0px→\d+px$/.test(wo.a[0] || '') && wo.vis && wo.exp === 'true' && wc1.a >= 1 && wc1.exp === 'false' && wc2, { wo, wc1, wc2 });
 
-  // 5. Płatność: opłacona należność zjeżdża na nowe miejsce (FLIP), potem potwierdzenie
+  // 5. Płatność (runda przedpremierowa): opłacona pozycja zostaje tam, gdzie ją opłacono, i zmienia się w miejscu
+  // (wiersz „Termin” ze znacznikiem „Opłacona w symulacji” jest na ekranie); pozycje pod nią dosuwają się (FLIP),
+  // fokus trafia na jej nagłówek, komunikat podaje, ile zostaje do zapłaty. Po ponownym wejściu opłacone są na dole.
   await nav(p, 'platnosci'); await wait(p, 600);
   const order0 = await p.evaluate(() => Array.from(document.querySelectorAll('.s2-pays .s2-pay')).map((x) => x.id));
+  const dueShown = await p.evaluate(() => Array.from(document.querySelectorAll('.s2-pay .s2-case-dl > div:first-child')).every((d) => d.getBoundingClientRect().height > 0 && /Termin/.test(d.textContent)));
   await p.click('.s2-pay [data-act=pay]'); await wait(p, 500);
   await p.click('#s2sheet [role=radio], #s2sheet input[type=radio]'); await wait(p, 100);
   await p.click('[data-act=pay-confirm]'); await wait(p, 40);
-  const pay = await p.evaluate((first) => { const order = Array.from(document.querySelectorAll('.s2-pays .s2-pay')).map((x) => x.id); const moved = order.map((id) => document.getElementById(id).getAnimations().map((a) => a.effect.getKeyframes()[0].transform || '').join()); return { order, moved, paidLast: order[order.length - 1] === first }; }, order0[0]);
+  const pay = await p.evaluate((first) => { const order = Array.from(document.querySelectorAll('.s2-pays .s2-pay')).map((x) => x.id); const moved = order.map((id) => document.getElementById(id).getAnimations().map((a) => a.effect.getKeyframes()[0].transform || '').join()); return { order, moved, stays: order[0] === first }; }, order0[0]);
   await wait(p, 900);
-  const snap = await p.evaluate((id) => !!document.querySelector('#' + id + ' .pill-ok'), order0[0]);
-  ok('Płatność: opłacona należność zjeżdża na koniec listy, pozostałe dojeżdżają (FLIP), znacznik „Opłacona” na karcie', pay.paidLast && pay.moved.filter((m) => /translateY/.test(m)).length >= 2 && snap, pay);
-  // Runda końcowa: na telefonie opłacona pozycja ląduje pod ekranem, więc komunikat nazywa ją i mówi, gdzie jest;
-  // ostrzeżenie, że to symulacja i nic nie zostało pobrane, zostaje. Ekran się nie przewija.
-  const toast = await p.evaluate((id) => { const t = document.querySelector('#toast, .toast'); const title = document.querySelector('#pay-h-' + id.replace('pay-', '')).textContent; return { text: t && !t.hidden ? t.textContent.trim() : '', title, scroll: document.querySelector('.screen').scrollTop }; }, order0[0]);
-  ok('Płatność: komunikat nazywa opłaconą pozycję, mówi, że jest na dole listy, i że to symulacja bez pobrania pieniędzy', toast.text.includes('„' + toast.title + '”') && /na dole listy/.test(toast.text) && /Symulacja płatności/.test(toast.text) && /Żadne pieniądze nie zostały pobrane/.test(toast.text), toast);
+  const paidView = await p.evaluate((id) => { const scr = document.querySelector('.screen').getBoundingClientRect(); const pill = document.querySelector('#' + id + ' .pill-ok'); const r = pill && pill.getBoundingClientRect(); const t = document.querySelector('#toast, .toast');
+    return { pill: !!r && r.height > 0 && r.top >= scr.top && r.bottom <= scr.bottom, focus: document.activeElement.id === 'pay-h-' + id.replace('pay-', ''), toast: t && !t.hidden ? t.textContent.trim() : '', title: document.querySelector('#pay-h-' + id.replace('pay-', '')).textContent, total: document.querySelector('.s2-total b').textContent }; }, order0[0]);
+  ok('Płatność: opłacona pozycja zostaje na miejscu, pozycje pod nią dosuwają się (FLIP), znacznik „Opłacona w symulacji” na ekranie, fokus na jej nagłówku', pay.stays && pay.moved.slice(1).some((m) => /translateY/.test(m)) && !/translateY/.test(pay.moved[0]) && paidView.pill && paidView.focus && dueShown, { pay, paidView: { pill: paidView.pill, focus: paidView.focus }, dueShown });
+  ok('Płatność: komunikat nazywa pozycję, podaje kwotę, która zostaje do zapłaty, i mówi, że to symulacja bez pobrania pieniędzy', paidView.toast.includes('„' + paidView.title + '”') && paidView.toast.includes('Do zapłaty zostaje ' + paidView.total) && /Symulacja płatności/.test(paidView.toast) && /Żadne pieniądze nie zostały pobrane/.test(paidView.toast), paidView.toast);
+  await nav(p, 'start'); await wait(p, 400); await nav(p, 'platnosci'); await wait(p, 500);
+  const reorder = await p.evaluate(() => Array.from(document.querySelectorAll('.s2-pays .s2-pay')).map((x) => x.id));
+  ok('Płatność: po ponownym wejściu na ekran opłacona pozycja jest na dole listy', reorder[reorder.length - 1] === order0[0], reorder);
 
   // 6. Powiadomienia: panel odsłania się, wiersze kaskadą
   await nav(p, 'start'); await wait(p, 500);
@@ -100,9 +106,31 @@ async function open(b, rm) {
   // lewa część nie dostaje drugiego przenikania (wcześniej „Wróć” pojawiało się przez to później).
   await p.click('.tabbar [data-tab=more]'); await wait(p, 600);
   await p.click('.screen [data-go=kalendarz]');
-  const vtTb = await p.evaluate(() => new Promise((res) => { const t0 = performance.now(); let vt = false, lead = 0; const f = () => { vt = vt || document.documentElement.classList.contains('vt-shared'); const b = document.querySelector('#topbar [data-act=back]'); if (b) lead = Math.max(lead, document.querySelector('#topbar').firstElementChild.getAnimations().length); if (performance.now() - t0 < 400) requestAnimationFrame(f); else res({ vt, lead, back: !!b }); }; requestAnimationFrame(f); }));
-  ok('Nagłówek: przy przejściu wspólnego elementu (Kalendarz) bez drugiego przenikania lewej części; „Wróć” jest', vtTb.back && (!vtTb.vt || vtTb.lead === 0), vtTb);
+  const vtTb = await p.evaluate(() => new Promise((res) => { const t0 = performance.now(); let vt = false, lead = 0, nowy = null; const f = () => { vt = vt || document.documentElement.classList.contains('vt-shared'); const b = document.querySelector('#topbar [data-act=back]'); if (b) lead = Math.max(lead, document.querySelector('#topbar').firstElementChild.getAnimations().length);
+    const n = document.getAnimations().find((a) => a.effect && a.effect.pseudoElement === '::view-transition-new(eob-topbar)'); if (n && !nowy) { const t = n.effect.getTiming(); nowy = t.delay + t.duration; }
+    if (performance.now() - t0 < 400) requestAnimationFrame(f); else res({ vt, lead, back: !!b, naglowekGotowyMs: nowy }); }; requestAnimationFrame(f); }));
+  ok('Nagłówek: przy przejściu wspólnego elementu (Kalendarz) bez drugiego przenikania lewej części; „Wróć” w pełni widoczne po 150 ms (przed końcem wsunięcia treści, 200 ms)', vtTb.back && (!vtTb.vt || (vtTb.lead === 0 && vtTb.naglowekGotowyMs === 150)), vtTb);
   await wait(p, 300);
+
+  // 7b. Zamknięcie dokumentu (runda przedpremierowa). Bez przewinięcia: przejście wspólnego elementu kończy się
+  // dokładnie na karcie w karuzeli. Po przewinięciu szczegółów (karta częściowo schowana): kopia karty leci w pełnym
+  // rozmiarze i ląduje dokładnie na karcie (wcześniej ok. 20–60 px za nisko i przez chwilę dwie karty).
+  const docClose = async (scroll) => {
+    await p.click('.tabbar [data-tab=docs]'); await wait(p, 1000); await p.click('.dcard.is-front'); await wait(p, 1400);
+    if (scroll) { await p.evaluate((y) => document.querySelector('.screen').scrollBy(0, y), scroll); await wait(p, 300); }
+    await p.click('.topbar [data-act=back]');
+    return p.evaluate(() => new Promise((res) => { const t0 = performance.now(); let land = null, vt = null; const f = () => {
+      const g = document.getAnimations().find((a) => a.effect && a.effect.pseudoElement === '::view-transition-group(eob-shared)');
+      if (g && !vt) { const k = g.effect.getKeyframes(); vt = { to: k[k.length - 1].transform, w: k[k.length - 1].width, h: k[k.length - 1].height }; }
+      const copy = Array.from(document.body.children).find((e) => e.style && e.style.position === 'fixed' && e.style.zIndex === '40');
+      if (copy) { const r = copy.getBoundingClientRect(); land = [Math.round(r.top), Math.round(r.bottom)]; }
+      if (performance.now() - t0 < 600) requestAnimationFrame(f); else { const t = document.querySelector('.screen .dcard.is-front').getBoundingClientRect(); res({ vt, land, cel: [Math.round(t.left), Math.round(t.top), Math.round(t.bottom), Math.round(t.width), Math.round(t.height)] }); } };
+      requestAnimationFrame(f); }));
+  };
+  const d0 = await docClose(0); await wait(p, 300);
+  const d1 = await docClose(140); await wait(p, 300);
+  const vtOk = d0.vt ? d0.vt.to === 'matrix(1, 0, 0, 1, ' + d0.cel[0] + ', ' + d0.cel[1] + ')' && d0.vt.h === d0.cel[4] + 'px' : !!d0.land;
+  ok('Zamknięcie dokumentu: bez przewinięcia i po przewinięciu szczegółów karta ląduje dokładnie na karcie w karuzeli', vtOk && d1.land && Math.abs(d1.land[0] - d1.cel[1]) <= 2 && Math.abs(d1.land[1] - d1.cel[2]) <= 2, { d0, d1 });
 
   // 8. Spinka pisze: fala kropek
   const typ = await p.evaluate(() => { const d = document.createElement('div'); d.className = 'msg bot typing'; d.innerHTML = '<div class="bubble"><span class="dots"><i></i><i></i><i></i></span></div>'; document.body.appendChild(d); const n = getComputedStyle(d.querySelector('i')).animationName; d.remove(); return n; });

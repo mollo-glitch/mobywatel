@@ -1,0 +1,47 @@
+■ zakładka → Dokumenty
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":87,"wolne":0,"max":17,"dlugie":[],"ekran_ms":54,"naglowek_ms":53,"trwaZero":0}
+■ zakładka → Usługi
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":87,"wolne":0,"max":17,"dlugie":[],"ekran_ms":55,"naglowek_ms":55,"trwaZero":0}
+■ zakładka → Spinka
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":123,"wolne":0,"max":17,"dlugie":[],"ekran_ms":48,"naglowek_ms":48,"trwaZero":0}
+■ zakładka → Start
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":86,"wolne":0,"max":17,"dlugie":[],"ekran_ms":46,"naglowek_ms":46,"trwaZero":0}
+■ Dlaczego tutaj – otwórz
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":86,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":0}
+■ Dlaczego tutaj – zamknij
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":86,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":0}
+■ powiadomienia – otwórz
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":86,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":43,"trwaZero":0}
+■ powiadomienia – Escape
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":83,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":0}
+■ Więcej → Kalendarz (nagłówek)
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":86,"wolne":0,"max":17,"dlugie":[],"ekran_ms":51,"naglowek_ms":51,"trwaZero":0}
+■ Kalendarz → Wróć (nagłówek)
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":86,"wolne":0,"max":17,"dlugie":[],"ekran_ms":46,"naglowek_ms":46,"trwaZero":0}
+■ Dokumenty → otwórz dokument
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":112,"wolne":0,"max":17,"dlugie":[],"ekran_ms":62,"naglowek_ms":62,"trwaZero":0}
+■ dokument → Wróć
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":110,"wolne":0,"max":17,"dlugie":[],"ekran_ms":41,"naglowek_ms":41,"trwaZero":0}
+■ kreator: wejście
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":83,"wolne":0,"max":17,"dlugie":[],"ekran_ms":7,"naglowek_ms":7,"trwaZero":0}
+■ kreator: Dalej 1→2
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":87,"wolne":0,"max":17,"dlugie":[],"ekran_ms":45,"naglowek_ms":45,"trwaZero":0}
+■ kreator: Dalej 2→3
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":86,"wolne":0,"max":17,"dlugie":[],"ekran_ms":43,"naglowek_ms":43,"trwaZero":0}
+■ kreator: Wstecz 3→2
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":86,"wolne":0,"max":17,"dlugie":[],"ekran_ms":38,"naglowek_ms":38,"trwaZero":0}
+■ kreator: Dalej 2→3 (ponownie)
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":87,"wolne":0,"max":17,"dlugie":[],"ekran_ms":60,"naglowek_ms":60,"trwaZero":0}
+■ kreator: walidacja (Dalej bez imienia)
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":97,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":0}
+■ kreator: druga walidacja (ten sam błąd)
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":97,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":0}
+■ płatności: wejście
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":83,"wolne":0,"max":17,"dlugie":[],"ekran_ms":6,"naglowek_ms":6,"trwaZero":0}
+■ płatność: arkusz
+  {"anim":1,"wtrakcie":["1× css-a rise 0ms"],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":87,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":null,"trwaZero":0}
+■ płatność: potwierdź (FLIP + zatrzask)
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":134,"wolne":0,"max":17,"dlugie":[],"ekran_ms":40,"naglowek_ms":40,"trwaZero":0}
+■ Spinka: odpowiedź z „pisze…”
+  {"anim":0,"wtrakcie":[],"powtorzenia":[],"nakladanie":[],"vt":0,"cls":0,"klatki":211,"wolne":0,"max":17,"dlugie":[],"ekran_ms":null,"naglowek_ms":38,"trwaZero":0}
+błędy strony: brak

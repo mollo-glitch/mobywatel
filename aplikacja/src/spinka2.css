@@ -559,7 +559,9 @@ body.at-gate #guide-content { display: none; }
 
 /* ---------- Runda porządkowa: listy zamiast kart ---------- */
 .s2-case .btn.secondary.wide.split { width: auto; align-self: flex-start; min-height: 44px; padding: 0; margin: -4px 0 -6px; border: 0; background: none; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; justify-content: flex-start; gap: 4px; }
-.s2-case-dl > div:first-child:not(:only-child) { display: none; }
+/* Tylko karty spraw (termin jest w znaczniku stanu). Karty płatności zachowują wiersz „Termin”: data, ile dni zostało
+   albo „Opłacona w symulacji” (runda przedpremierowa: wcześniej reguła ukrywała go także tam). */
+.s2-case .s2-case-dl > div:first-child:not(:only-child) { display: none; }
 .s2-secchip { background: transparent; padding-left: 0; padding-right: 0; }
 .row-ic.tone-neutral, .s2-tile-ic, .s2-proc-ic { background: transparent !important; color: var(--muted); }
 .row-ic.tone-neutral { width: 28px; height: 28px; }

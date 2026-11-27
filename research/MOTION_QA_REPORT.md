@@ -3,7 +3,8 @@
 Data: 27 listopada 2026. Gałąź `badania-ux`, zmiany **niezatwierdzone**: bez commita, push i wdrożenia.
 Wszystkie niezatwierdzone zmiany z rundy ruchu zostały zachowane; przed pracą zapisano ich kopię (łatka i archiwum) poza repozytorium.
 Build oglądany: `7c0852fb` (runda ruchu `39f51edf` z jedną poprawką walidacji). Punkt odniesienia: zatwierdzony build `2b41711c` (commit `120aa6f`).
-Po rundzie końcowej (sekcja 7): build `1b4f895a`.
+Po rundzie końcowej (sekcja 7): build `1b4f895a` (commit `ae49ec5`). Po rundzie przedpremierowej (sekcja 8, niezatwierdzona):
+build `eb3ee7eb`. **Aktualny stan opisuje sekcja 8**; sekcje 1–7 zostają jako zapis wcześniejszych ustaleń.
 
 ## Jak sprawdzano
 
@@ -199,3 +200,31 @@ przenikanie), procesy **62/62**, regresja **40/40**, logowanie **34/34**, asyste
 otwarcie **28/28**, ścieżki **12/12**, stopka **14/14**; klawiatura 14/15 w czterech rozmiarach (bez zmian wobec
 zatwierdzonego buildu); pomiar 23 interakcji: bez powtórzeń, bez nakładania, CLS 0, bez błędów strony
 (`pomiar-runda-koncowa-1x.txt`). Safari i prawdziwe urządzenia: niesprawdzone.
+
+## 8. Runda przedpremierowa (niezatwierdzona, na commicie `ae49ec5`)
+
+Build `eb3ee7eb` (powtarzalny). Wszystko sprawdzone w przeglądarce na telefonie (390, 360, 320 px), na komputerze
+(1440×900), przy większym tekście i ograniczonym ruchu; porównania przed/po: wersja „przed” to build `1b4f895a`.
+
+| Sprawa | Ustalenie w przeglądarce | Zmiana | Wynik |
+|---|---|---|---|
+| A. Płatność | Opłacona pozycja zjeżdżała na dół listy i lądowała pod ekranem. Dodatkowo **reguła z rundy porządkowej** (`.s2-case-dl > div:first-child` ukryte) trafiała także w karty płatności: nieopłacona należność nie pokazywała w ogóle **terminu płatności**, a opłacona nie pokazywała znacznika „Opłacona w symulacji”. Po zamknięciu arkusza fokus nie trafiał nigdzie. | (1) Reguła zawężona do kart spraw (`.s2-case .s2-case-dl …`); karty płatności znów mają wiersz „Termin” z datą i znacznikiem. (2) Opłacona pozycja zostaje tam, gdzie ją opłacono, i zmienia się w miejscu; pozycje pod nią dosuwają się (FLIP, 320 ms); na dół listy trafia przy następnym wejściu na ekran (kolejność zapamiętana tylko na tej trasie). (3) Fokus na nagłówku opłaconej pozycji (bez przewijania). (4) Gdy wiersz ze znacznikiem nie mieści się na ekranie (np. 320 px i większy tekst), ekran dosuwa się o najmniejszą odległość. (5) Komunikat: „Symulacja płatności za „…” zakończona. Do zapłaty zostaje 182,00 zł. Żadne pieniądze nie zostały pobrane.” Logika płatności bez zmian. | Znacznik „Opłacona w symulacji” na ekranie bez przewijania przy 390, 360, 320 px, 320 px z większym tekstem i 1440 px (przed: nigdzie). Kwota, która zostaje, w komunikacie; suma u góry listy bez zmian. axe bez naruszeń na ekranie po płatności (390, 320, ograniczony ruch, wysoki kontrast). |
+| B. Nagłówek przy przejściu wspólnego elementu | Podwójne przenikanie usunięte w rundzie końcowej; zostało opóźnienie sekwencji przejścia: stary nagłówek gaśnie 90 ms, nowy pojawia się 120 ms po 90 ms, więc „Wróć” jest gotowe po 210 ms, później niż treść (200 ms). | Te same czasy co przy dokumentach (już istniejące): 60 ms wygaszenia, 90 ms pojawienia od 60 ms. Kolejność zostaje (dwa napisy nigdy nie leżą na sobie); usunięte zdublowane reguły `.vt-doc` z tymi samymi wartościami. | „Wróć” gotowe po 150 ms, przed końcem wsunięcia treści. Klatki: `klatki/naglowek-kalendarz-przed-po.png`. |
+| C. Walidacja | `U.clearWnav` działa: 390, 360, 320 px, większy tekst, ograniczony ruch, fokus na podsumowaniu, klawiatura (testy i przegląd). | Bez zmian. Komunikat, który zostaje po poprawieniu pola do następnego „Dalej”, zostawiony świadomie: wzorzec podsumowania błędów (jak GOV.UK) sprawdza przy wysłaniu, a czyszczenie na bieżąco musiałoby zmieniać podsumowanie z rolą `alert` (ponowne ogłoszenia czytnika). Brak wykazanej korzyści bez kosztu. | – |
+| D. Zamknięcie dokumentu | Przyczyna ustalona: występuje tylko, gdy szczegóły dokumentu są przewinięte i karta jest częściowo schowana. Wtedy zamiast View Transition leci kopia karty (`flyCard`/`landCard`) o rozmiarze **widocznej części**, z treścią rysowaną od góry karty; wyśrodkowanie ściętego prostokąta sadzało ją za nisko (przy 120 px przewinięcia: 319–491 zamiast 299–512) i na końcu dwie karty się przenikały. Bez przewinięcia View Transition ląduje dokładnie. | Kopia leci w pełnym rozmiarze karty, na starcie przycięta (`clip-path`) do części, którą było widać; przycięcie otwiera się w trakcie lotu. Zmiana w tej samej architekturze, tylko w ścieżce zapasowej dokumentu (`flipCard` bez zmian). | Lądowanie 299–512 = karta w karuzeli przy 60, 120 i 200 px przewinięcia; bez podwójnego obrazu. Klatki: `klatki/dokument-zamkniecie-przewiniete-przed-po.png`. |
+
+**Testy** (wykonane ponownie, build `eb3ee7eb`): system ruchu **22/22** (sprawdzenie płatności przepisane na nowe zachowanie
+i rozszerzone; nowe: kwota w komunikacie, kolejność po ponownym wejściu, lądowanie karty dokumentu, czas nagłówka; cztery
+nowe sprawdzenia nie przechodzą na buildzie `1b4f895a`), procesy **62/62**, regresja **40/40**, logowanie **34/34**,
+asystent na atrapie **12/12**, strona **83/83**, otwarcie **28/28**, ścieżki **12/12**, stopka **14/14** (oba warianty strony
+na `eb3ee7eb`, kontrola sumy przechodzi); axe: 15 sprawdzeń w zestawach + 4 na ekranie płatności, bez naruszeń; klawiatura
+14/15 w czterech rozmiarach (wyjątek: znany fokus na dzwonku, jak w zatwierdzonym buildzie); pomiar 23 interakcji przy
+zwykłym ruchu i przy ograniczonym: bez powtórzeń, bez nakładania, CLS 0, 0 animacji przy ograniczonym ruchu, bez błędów
+(`pomiar-przedpremierowa-*.txt`).
+
+**Nagrania przed/po** (tempo rzeczywiste i zwolnione 4×) są na prywatnej stronie przeglądu, poza repozytorium.
+
+**Zostaje:** fokus po otwarciu powiadomień na dzwonku (wzorzec rozwijanego menu, bez zmian); przy 320 px z większym
+tekstem komunikat błędu kreatora 1 px nad przyciskami; czasy sprzed rundy ruchu poza tokenami (sekcja 7); Safari
+i prawdziwe urządzenia niesprawdzone (przejścia widoków działają tam inaczej, a ścieżka zapasowa dokumentu jest
+w Safari bez View Transition główną).

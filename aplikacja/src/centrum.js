@@ -232,6 +232,16 @@
           '<button type="button" class="btn secondary" data-act="pay-remind" data-id="' + p.id + '">' + ic('bell', 20) + 'Przypomnij 2 dni przed</button></div>') +
     '</article></li>';
   }
+  // Kolejność listy: nieopłacone według terminu, opłacone na dole. Wyjątek: zaraz po symulacji płatności lista
+  // zachowuje kolejność, w której użytkownik płacił (zapamiętaną na tej trasie), żeby opłacona pozycja zmieniła się
+  // w miejscu, na które patrzy; po ponownym wejściu na ekran (nowa trasa) obowiązuje zwykłe sortowanie.
+  function payOrder() {
+    const sorted = S.payments.slice().sort((a, b) => !!st().paid[a.id] - !!st().paid[b.id] || a.due - b.due);
+    const route = A.cur && A.cur();
+    const keep = route && route.name === 'platnosci' && route.payOrder;
+    if (!keep || keep.length !== sorted.length || !sorted.every((x) => keep.includes(x.id))) return sorted;
+    return keep.map((id) => sorted.find((x) => x.id === id));
+  }
   A.ext.screens.platnosci = (p) => {
     const unpaid = S.payments.filter((x) => !st().paid[x.id]);
     const sum = unpaid.reduce((a, x) => a + x.amount, 0);
@@ -240,7 +250,7 @@
         '<p class="lead">Należności z urzędów w jednym miejscu: ile, za co, do kiedy i co się stanie po terminie.</p>' +
         '<div class="s2-banner">' + U.sim('Symulacja płatności') + '<p>Prototyp nie łączy się z bankiem ani z systemem płatności. „Opłać” pokazuje przebieg, ale nie pobiera pieniędzy i nie prosi o dane karty ani logowania do banku.</p></div>' +
         '<p class="s2-total">Do zapłaty: <b>' + esc(U.money(sum)) + '</b> (' + A.plural(unpaid.length, 'należność', 'należności', 'należności') + ')</p>' +
-        '<ul class="s2-pays">' + S.payments.slice().sort((a, b) => !!st().paid[a.id] - !!st().paid[b.id] || a.due - b.due).map(payRow).join('') + '</ul></div>');
+        '<ul class="s2-pays">' + payOrder().map(payRow).join('') + '</ul></div>');
     if (p.id) s._after = () => { const el = s.querySelector('#pay-' + p.id); if (el) { el.classList.add('s2-flash'); el.scrollIntoView({ block: 'center' }); } };
     return s;
   };
@@ -268,19 +278,35 @@
     const r = U.validate(form, f);
     if (!r.ok) return;
     const id = t.dataset.id;
-    // Oznaczenie jako opłaconej: karta zjeżdża na swoje nowe miejsce na liście (FLIP), a potem „zatrzask”
-    // potwierdzenia i pojawienie się znacznika „Opłacona w symulacji”.
+    // Opłacona pozycja zostaje tam, gdzie użytkownik ją opłacił, i zmienia się w miejscu: znacznik „Opłacona
+    // w symulacji”, „zatrzask” potwierdzenia, nowa kwota „Do zapłaty” u góry. Karta traci przyciski, więc pozycje pod
+    // nią płynnie się dosuwają (FLIP). Na dół listy trafia przy następnym wejściu na ekran (payOrder).
+    const route = A.cur && A.cur();
+    if (route && route.name === 'platnosci') route.payOrder = Array.from(document.querySelectorAll('.s2-pays > li > .s2-pay')).map((x) => x.id.replace(/^pay-/, ''));
     const before = U.flipCapture('.s2-pays > li > .s2-pay');
     A.store.update((s) => { s.paid[id] = A.store.iso(T.today); s.payMethod = s.payMethod || {}; s.payMethod[id] = r.values.metoda + ' (symulacja)'; });
     U.sheet.close(true);
-    // Na telefonie opłacona pozycja zjeżdża pod dolną krawędź ekranu, więc komunikat mówi, która to pozycja i gdzie
-    // teraz jest. Bez przewijania: lista i to, co użytkownik ma przed oczami, zostają na miejscu.
+    // Komunikat: która pozycja, ile zostaje do zapłaty (suma u góry listy bywa wtedy poza ekranem) i że nic nie pobrano.
     const paidItem = S.payments.find((x) => x.id === id);
-    A.toast('Symulacja płatności' + (paidItem ? ' za „' + paidItem.title + '”' : '') + ' zakończona, pozycja jest teraz na dole listy. Żadne pieniądze nie zostały pobrane.', 'ok');
+    const left = S.payments.filter((x) => !st().paid[x.id]).reduce((a, x) => a + x.amount, 0);
+    A.toast('Symulacja płatności' + (paidItem ? ' za „' + paidItem.title + '”' : '') + ' zakończona. Do zapłaty zostaje ' + U.money(left) + '. Żadne pieniądze nie zostały pobrane.', 'ok');
     A.render();
     U.flipPlay(before, '.s2-pays > li > .s2-pay');
     const card = document.getElementById('pay-' + id);
     if (card) {
+      // Przycisk „Opłać” zniknął razem z arkuszem, więc fokus trafia na nagłówek opłaconej pozycji (bez przewijania).
+      const h = card.querySelector('h2');
+      if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+      // Wiersz „Termin” ze znacznikiem „Opłacona w symulacji” musi być na ekranie; zwykle jest (karta stoi tam, gdzie
+      // był przycisk), a gdy nie (np. bardzo duży tekst na małym ekranie), ekran dosuwa się o najmniejszą odległość.
+      // Sprawdzenie po dwóch klatkach: render przywraca zapamiętane przewinięcie ekranu w następnej klatce.
+      const row = card.querySelector('.pill-ok') && card.querySelector('.pill-ok').closest('div');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const scr = row && row.isConnected && row.closest('.screen');
+        if (!scr) return;
+        const a = row.getBoundingClientRect(), s = scr.getBoundingClientRect();
+        if (a.top < s.top || a.bottom > s.bottom) row.scrollIntoView({ block: 'nearest', behavior: A.reducedMotion() ? 'auto' : 'smooth' });
+      }));
       setTimeout(() => { if (card.isConnected) U.snap(card, 'ok'); }, A.reducedMotion() ? 0 : U.MOTION.panel);
       const pill = card.querySelector('.pill-ok');
       if (pill) U.animate(pill, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], U.MOTION.base, { delay: U.MOTION.panel, fill: 'backwards' });

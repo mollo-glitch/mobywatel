@@ -701,8 +701,10 @@ input:checked + .opt-box { background: var(--accent); border-color: var(--accent
 ::view-transition-group(eob-shared) { animation-duration: .26s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); background: var(--surface); border-radius: var(--r-m); box-shadow: 0 2px 6px rgba(19, 26, 42, .08), 0 16px 32px -14px rgba(19, 26, 42, .35); overflow: clip; }
 /* Zrzuty zachowują proporcje w ramce, która się zmienia: pionowa karta maleje do wiersza, a nie rośnie do jego szerokości. */
 ::view-transition-old(eob-shared), ::view-transition-new(eob-shared) { height: 100%; object-fit: contain; }
-::view-transition-old(eob-topbar) { animation: vt-fade-out .09s ease-in both; }
-::view-transition-new(eob-topbar) { animation: vt-fade-in .12s ease-out .09s both; }
+/* Nagłówek: stary gaśnie, potem pojawia się nowy (bez dwóch napisów w jednym miejscu); „Wróć” jest w pełni widoczne po
+   150 ms, przed końcem wsunięcia treści (200 ms). Te same czasy przy dokumencie i przy innych szczegółach. */
+::view-transition-old(eob-topbar) { animation: vt-fade-out .06s ease-in both; }
+::view-transition-new(eob-topbar) { animation: vt-fade-in .09s ease-out .06s both; }
 /* Z małego w duże (wejście w szczegóły, otwarcie koperty i profilu): źródło gaśnie w 50 ms, cel pojawia się od 50 ms
    do 140 ms, gdy kontener już rośnie. Między nimi widać sam kontener, bez dwóch tekstów naraz. */
 .vt-push::view-transition-old(eob-shared), .vt-open::view-transition-old(eob-shared) { animation: vt-fade-out .05s linear both; }
@@ -718,8 +720,6 @@ input:checked + .opt-box { background: var(--accent); border-color: var(--accent
 .vt-doc::view-transition-group(eob-shared) { background: none; box-shadow: none; border-radius: 0; }
 .vt-doc.vt-push::view-transition-old(eob-shared) { animation: vt-fade-out .02s linear .05s both; }
 .vt-doc.vt-push::view-transition-new(eob-shared) { animation: vt-fade-in .05s ease-out both; }
-.vt-doc::view-transition-old(eob-topbar) { animation: vt-fade-out .06s ease-in both; }
-.vt-doc::view-transition-new(eob-topbar) { animation: vt-fade-in .09s ease-out .06s both; }
 .vt-doc.vt-thumb.vt-push::view-transition-old(eob-shared) { animation: vt-fade-out .03s linear both; }
 .vt-doc.vt-thumb.vt-push::view-transition-new(eob-shared) { animation: vt-fade-in .04s ease-out both; }
 .vt-doc.vt-pop::view-transition-old(eob-shared) { animation: vt-fade-out .06s linear .2s both; }
